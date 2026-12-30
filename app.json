@@ -19,7 +19,7 @@
         "android.permission.health.WRITE_HYDRATION"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#01153F",
+        "backgroundColor": "#23808F",
         "foregroundImage": "./assets/branding/app/adaptive-icon-foreground.png",
         "backgroundImage": "./assets/branding/app/adaptive-icon-background.png",
         "monochromeImage": "./assets/branding/app/monochrome-icon.png"
@@ -39,9 +39,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F7FBF8",
+          "backgroundColor": "#FFD9A0",
           "image": "./assets/branding/app/splash-icon.png",
-          "imageWidth": 150
+          "imageWidth": 192,
+          "dark": {
+            "backgroundColor": "#1B2850",
+            "image": "./assets/branding/app/splash-icon.png"
+          }
         }
       ],
       "expo-sqlite",

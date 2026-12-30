@@ -121,17 +121,13 @@ Routes:
 /statistics
 /settings
 /onboarding
-/onboarding/goal
-/onboarding/reminders
 ```
 
 Primary flows:
 
 ```txt
 First launch
--> /onboarding
--> /onboarding/goal
--> /onboarding/reminders
+-> /onboarding (hello, daily goal, reminders, first sip)
 -> /
 
 Returning user

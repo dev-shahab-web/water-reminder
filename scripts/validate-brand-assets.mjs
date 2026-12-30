@@ -53,12 +53,12 @@ const requiredAssets = [
     width: 96,
   },
   {
-    height: 2048,
+    height: 1024,
     maxBytes: 1024 * 1024,
     path: 'assets/branding/app/splash-icon.png',
     requiresAlpha: true,
     type: 'png',
-    width: 2048,
+    width: 1024,
   },
   {
     height: 512,

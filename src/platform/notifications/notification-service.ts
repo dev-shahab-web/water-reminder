@@ -334,6 +334,10 @@ export const addNotificationResponseListener = (
   };
 };
 
+/** Whether a tap on a notification opened the app. */
+export const hasNotificationResponse = async (): Promise<boolean> =>
+  (await Notifications.getLastNotificationResponseAsync()) !== null;
+
 export const isDefaultNotificationAction = (actionIdentifier: string): boolean => {
   return actionIdentifier === DEFAULT_NOTIFICATION_ACTION;
 };

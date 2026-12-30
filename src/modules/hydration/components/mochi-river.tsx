@@ -42,6 +42,7 @@ import { scheduleOnUI } from 'react-native-worklets';
 import { Text } from '@shared/components/themed-text';
 import { shouldUseContinuousMotion } from '@shared/motion/motion-preferences';
 import { useAppReduceMotion } from '@shared/motion/motion-provider';
+import { useOpeningCovers } from '@shared/motion/opening';
 import type { AppTheme } from '@shared/theme';
 
 import { gestureAt, type MochiGesture, type MochiPose } from './mochi-rig';
@@ -53,6 +54,7 @@ import { createRiverArt, drawRiver, getCrop, type RiverArt, type RiverImages } f
 export function useMochiMotion(visible = true) {
   const isFocused = useIsFocused();
   const reduceMotion = useAppReduceMotion();
+  const covered = useOpeningCovers();
   const [appState, setAppState] = useState(AppState.currentState);
   const [windowFocused, setWindowFocused] = useState(true);
   useEffect(() => {
@@ -64,8 +66,9 @@ export function useMochiMotion(visible = true) {
     return () => subscriptions.forEach((subscription) => subscription.remove());
   }, []);
   return {
-    active: isFocused && appState === 'active',
+    active: !covered && isFocused && appState === 'active',
     motion:
+      !covered &&
       visible &&
       windowFocused &&
       shouldUseContinuousMotion({ appState, isScreenFocused: isFocused, reduceMotion }),
@@ -147,11 +150,14 @@ export function RiverBackdrop({
   ripple,
   sky,
   statusBar = 0,
+  timeLapse,
 }: {
   motion?: boolean;
   ripple?: SharedValue<Ripple>;
   sky?: Sky;
   statusBar?: number;
+  /** Light that changes while the river moves. It wins over `sky`. */
+  timeLapse?: SharedValue<Sky>;
 }) {
   const { colors, dark } = useTheme<AppTheme>();
   const [box, setBox] = useState({ height: 0, width: 0 });
@@ -200,14 +206,14 @@ export function RiverBackdrop({
         dim: dark ? 0.78 : 1,
         height,
         ripple: ripple?.value ?? { at: -1, x: 0, y: 0 },
-        sky: light,
+        sky: timeLapse?.value ?? light,
         time: time.value,
         veil,
         veilHeight: statusBar * 1.5,
         width,
       }),
     );
-  }, [art, crop, dark, height, light, picture, ripple, statusBar, time, veil, width]);
+  }, [art, crop, dark, height, light, picture, ripple, statusBar, time, timeLapse, veil, width]);
   const frames = useFrameCallback(({ timeSincePreviousFrame }) => {
     const since = waited.value + Math.min(64, timeSincePreviousFrame ?? 16);
     waited.set(since < frameMs ? since : 0);

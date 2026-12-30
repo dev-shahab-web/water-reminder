@@ -1,5 +1,7 @@
 # Water Reminder Brand Guidelines
 
+> The app icon and splash described here were replaced by the Mochi "First sip" icon. See [Brand Guidelines](../BRAND_GUIDELINES.md).
+
 ## Brand Essence
 
 Water Reminder is a calm hydration companion. It should feel fresh, private, effortless, and quietly premium. The identity is water-inspired rather than generically blue: clarity, reflection, flow, ripples, and soft glass are the recurring visual ideas.

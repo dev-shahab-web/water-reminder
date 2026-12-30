@@ -1,5 +1,7 @@
 # Logo Specification
 
+> The app icon and splash described here were replaced by the Mochi "First sip" icon. See [Brand Guidelines](../BRAND_GUIDELINES.md).
+
 ## Primary Mark
 
 The Water Reminder logo is a water drop with a soft ripple. It represents a simple hydration action becoming a calm daily habit.

@@ -1,5 +1,7 @@
 # Play Store Visual Assets
 
+> The app icon and splash described here were replaced by the Mochi "First sip" icon. See [Brand Guidelines](../BRAND_GUIDELINES.md).
+
 ## Visual Direction
 
 Play Store assets should look like the product: calm, useful, private, and water-led. Use real UI and brand elements rather than generic wellness photography.

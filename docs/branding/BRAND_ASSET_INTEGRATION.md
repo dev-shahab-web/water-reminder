@@ -30,7 +30,7 @@ assets/branding/
 | `assets/branding/app/adaptive-icon-foreground.png` | Android adaptive icon foreground               | Yes             | PNG, 432 x 432, transparent, safe-zone aware                |
 | `assets/branding/app/adaptive-icon-background.png` | Android adaptive icon background               | Yes             | PNG, 432 x 432                                              |
 | `assets/branding/app/monochrome-icon.png`          | Android 13+ themed icon                        | Yes             | PNG, 432 x 432, transparent, single-color silhouette intent |
-| `assets/branding/app/splash-icon.png`              | Expo splash mark                               | Yes             | PNG, 2048 x 2048, transparent                               |
+| `assets/branding/app/splash-icon.png`              | Expo splash mark                               | Yes             | PNG, 1024 x 1024, transparent                               |
 | `assets/branding/app/notification-icon.png`        | Android notification small icon                | Yes             | PNG, 96 x 96, transparent monochrome silhouette             |
 | `assets/branding/app/widget-icon.png`              | In-app BrandMark source and widget source copy | Yes             | PNG, 512 x 512, transparent                                 |
 | `assets/branding/app/favicon.png`                  | Web favicon                                    | Web only        | PNG, 64 x 64                                                |
@@ -64,7 +64,8 @@ Package name, version, Firebase configuration, Health Connect permissions, widge
 Selected splash background:
 
 ```txt
-#F7FBF8
+#FFD9A0 (light)
+#1B2850 (dark)
 ```
 
 Rules:
@@ -104,7 +105,7 @@ The widget config plugin copies binary assets and text templates into generated 
 
 ## Adaptive Icon Safe Zone
 
-The foreground artwork must fit within the Android adaptive-icon safe zone. Keep the primary mark centered with generous padding so launcher masks do not crop the drop or ripple.
+The foreground artwork must fit within the Android adaptive-icon safe zone. Keep the primary mark centered with generous padding so launcher masks do not crop Mochi's face or the mug.
 
 Actual themed-icon appearance depends on Android version, launcher, and user settings.
 
@@ -120,7 +121,7 @@ The validation script checks required files, extensions, dimensions, and size li
 
 ## Future Replacement Process
 
-1. Replace files in `assets/branding/` using the same filenames.
+1. Run `node scripts/render-brand-assets.cjs` after changing Mochi, or replace files in `assets/branding/` using the same filenames.
 2. Preserve PNG transparency where required; validation requires alpha for launcher, adaptive foreground, monochrome, splash, notification, and widget marks.
 3. Do not convert PNG assets to JPG.
 4. Copy updated widget icon to `plugins/water-reminder-widget/android/res/drawable/water_reminder_widget_mark.png`.

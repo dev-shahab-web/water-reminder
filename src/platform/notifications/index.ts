@@ -6,6 +6,7 @@ export {
   getNotificationRegistrationStatus,
   getPresentedLocalNotifications,
   getScheduledLocalNotifications,
+  hasNotificationResponse,
   initializeNotificationInfrastructure,
   initializeNotifications,
   isDefaultNotificationAction,

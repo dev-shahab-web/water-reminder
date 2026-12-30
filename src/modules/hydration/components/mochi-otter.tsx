@@ -125,13 +125,24 @@ type OtterProps = {
   sky?: Sky;
   /** Somewhere to walk. Without it Mochi stays put. */
   stage?: MochiStage;
+  /** Light that changes while Mochi moves. It wins over `sky`. */
+  timeLapse?: SharedValue<Sky>;
 };
 
 /**
  * Mochi is one canvas. Dozens of separate vector views would each have to be laid out,
  * mounted and painted on the main thread whenever a screen opens.
  */
-export function MochiOtter({ cue, cupMl = 500, motion, pose, size, sky, stage }: OtterProps) {
+export function MochiOtter({
+  cue,
+  cupMl = 500,
+  motion,
+  pose,
+  size,
+  sky,
+  stage,
+  timeLapse,
+}: OtterProps) {
   const gaze = useGaze();
   const [rig] = useState(createRig);
   const art = getArt(size);
@@ -172,11 +183,11 @@ export function MochiOtter({ cue, cupMl = 500, motion, pose, size, sky, stage }:
           { ...look, gazeX: gaze?.x.value ?? 0, gazeY: gaze?.y.value ?? 0, now },
           sparks.value,
           look.size,
-          look.night,
+          timeLapse?.value.night ?? look.night,
         ),
       );
     },
-    [art, gaze, look, picture, rig, sparks],
+    [art, gaze, look, picture, rig, sparks, timeLapse],
   );
   const frames = useFrameCallback(({ timeSincePreviousFrame }) => {
     // A long pause elsewhere must not skip Mochi ahead.

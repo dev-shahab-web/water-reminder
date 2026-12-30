@@ -8,6 +8,7 @@ const {
   withMainApplication,
 } = require('expo/config-plugins');
 
+// Mochi and the mug stay the same; each icon has its own color behind them.
 const variants = {
   midnight: '#142738',
   jade: '#174B43',
@@ -109,11 +110,13 @@ module.exports = function withWaterReminderPremium(config) {
         fs.writeFileSync(
           path.join(drawable, `premium_icon_${name}.xml`),
           `<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-  <path android:fillColor="${color}" android:pathData="M0,0h108v108h-108z" />
-  <path android:fillColor="#EED6A3" android:pathData="M54,23C49,36 32,51 32,65A22,22 0,0 0,76 65C76,51 59,36 54,23Z" />
-  <path android:strokeColor="#FFF8E8" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="@android:color/transparent" android:pathData="M41,62C39,72 45,78 51,79" />
-</vector>`,
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background>
+    <color android:color="${color}" />
+  </background>
+  <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+  <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
+</adaptive-icon>`,
         );
       }
       return mod;
