@@ -1,9 +1,9 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { showDialog } from '@shared/dialog/dialog-service';
 import { Text } from '@shared/components/themed-text';
 import { router } from 'expo-router';
+import { MochiScreen } from '@modules/hydration/components/mochi-screen';
 import { useTheme } from 'react-native-paper';
-import { AppScreen, IconButton } from '@shared/components';
 import type { AppTheme } from '@shared/theme';
 import { UpdateCard } from '../components/update-card';
 import {
@@ -28,24 +28,15 @@ export function UpdatesScreen() {
     try {
       await performAppUpdate();
     } catch {
-      Alert.alert('Update unavailable', 'Please try again, or update from Google Play.');
+      showDialog('Update unavailable', 'Please try again, or update from Google Play.');
     }
   };
   return (
-    <AppScreen scrollable>
-      <View style={styles.header}>
-        <IconButton
-          accessibilityLabel="Go back"
-          icon="back"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))}
-        />
-        <Text
-          accessibilityRole="header"
-          style={[styles.title, { color: theme.app.colors.textPrimary }]}
-        >
-          App updates
-        </Text>
-      </View>
+    <MochiScreen
+      message={update.state === 'up-to-date' ? 'All fresh and ready!' : 'Anything new for us?'}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))}
+      title="App updates"
+    >
       <UpdateCard
         update={update}
         checking={checking}
@@ -58,7 +49,7 @@ export function UpdatesScreen() {
         }}
         onStore={() => {
           void openPlayStore().catch(() =>
-            Alert.alert(
+            showDialog(
               'Store unavailable',
               'Please open Google Play and search for Water Reminder.',
             ),
@@ -69,10 +60,6 @@ export function UpdatesScreen() {
         Update availability may vary by device and rollout. Google Play handles the download and
         installation.
       </Text>
-    </AppScreen>
+    </MochiScreen>
   );
 }
-const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  title: { fontSize: 26, fontWeight: '700' },
-});

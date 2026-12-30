@@ -5,17 +5,17 @@ import { weightedThemeFont } from './theme-fonts';
 export const premiumThemes = [
   {
     id: 'default',
-    name: 'Ocean',
-    description: 'The original calm.',
+    name: 'Mochi',
+    description: 'Cozy days by the river.',
     fontName: 'System',
     bodyFont: 'System',
     displayFont: 'System',
     iconStyle: 'original',
     iconLabel: 'Classic icons',
     motif: 'water',
-    light: '#007A8A',
-    dark: '#8DDDD3',
-    tint: '#D8F3EF',
+    light: '#315c3a',
+    dark: '#c1dc9a',
+    tint: '#e2ebc9',
   },
   {
     id: 'expressive',

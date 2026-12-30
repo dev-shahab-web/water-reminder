@@ -1,9 +1,11 @@
 import { useState, useSyncExternalStore } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { showDialog } from '@shared/dialog/dialog-service';
 import { Text } from '@shared/components/themed-text';
 import { router } from 'expo-router';
-import { Icon, useTheme } from 'react-native-paper';
-import { AppScreen, IconButton, PrimaryButton, SecondaryButton } from '@shared/components';
+import { MochiScreen } from '@modules/hydration/components/mochi-screen';
+import { useTheme } from 'react-native-paper';
+import { PrimaryButton, SecondaryButton } from '@shared/components';
 import type { AppTheme } from '@shared/theme';
 import {
   getEngagementSnapshot,
@@ -41,17 +43,13 @@ export function FeedbackScreen() {
           );
       }
     } catch {
-      Alert.alert('Could not complete request', 'Please try again.');
+      showDialog('Could not complete request', 'Please try again.');
     } finally {
       setBusy(false);
     }
   };
   return (
-    <AppScreen scrollable>
-      <IconButton accessibilityLabel="Go back" icon="back" onPress={back} />
-      <View style={[styles.hero, { backgroundColor: theme.colors.primaryContainer }]}>
-        <Icon source="message-star-outline" size={56} color={theme.colors.primary} />
-      </View>
+    <MochiScreen message="I’m all ears!" onBack={back} title="Feedback">
       <Text
         accessibilityRole="header"
         style={[styles.title, { color: theme.app.colors.textPrimary }]}
@@ -103,17 +101,10 @@ export function FeedbackScreen() {
           void respond('later');
         }}
       />
-    </AppScreen>
+    </MochiScreen>
   );
 }
 const styles = StyleSheet.create({
-  hero: {
-    width: 100,
-    height: 100,
-    borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: { fontSize: 32, lineHeight: 38, fontWeight: '700' },
+  title: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
   copy: { fontSize: 16, lineHeight: 25 },
 });

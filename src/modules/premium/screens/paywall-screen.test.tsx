@@ -100,7 +100,8 @@ describe('paywall interactions', () => {
     fireEvent.press(screen.getByTestId('premium-continue'));
     expect(mockPurchase).not.toHaveBeenCalled();
     expect(screen.getByTestId('premium-continue').props.accessibilityState.disabled).toBe(true);
-    expect(screen.getByText('Coming soon')).toBeTruthy();
+    expect(screen.getByText('Wear OS companion')).toBeTruthy();
+    expect(screen.queryByText('Coming soon')).toBeNull();
     await act(async () => undefined);
   });
 

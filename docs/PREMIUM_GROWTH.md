@@ -34,7 +34,7 @@ Primary button: **Explore Plus in the app** → `waterreminder://paywall`
 Fallback button: **Get Water Reminder on Google Play** →
 https://play.google.com/store/apps/details?id=com.shahab.waterreminder
 
-Wear OS remains **coming soon**. Do not present it as an available reason to pay.
+Plus includes the Wear OS companion for paired watches.
 Update the existing website widget description to explain that widgets require
 Plus in this release; older versions shipped widgets free.
 

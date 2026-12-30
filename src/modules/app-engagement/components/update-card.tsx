@@ -9,6 +9,7 @@ export function UpdateCard({
   update,
   checking,
   busy,
+  embedded = false,
   onUpdate,
   onCheck,
   onStore,
@@ -16,6 +17,8 @@ export function UpdateCard({
   update: AppUpdate;
   checking: boolean;
   busy: boolean;
+  /** Inside a sheet that already supplies the frame and illustration. */
+  embedded?: boolean;
   onUpdate: () => void;
   onCheck?: () => void;
   onStore?: () => void;
@@ -47,15 +50,21 @@ export function UpdateCard({
   return (
     <View
       testID="app-update-card"
-      style={[styles.card, { backgroundColor: theme.app.colors.surfaceBase }]}
+      style={[
+        styles.card,
+        { backgroundColor: theme.app.colors.surfaceBase },
+        embedded && styles.embedded,
+      ]}
     >
-      <View style={[styles.icon, { backgroundColor: theme.colors.primaryContainer }]}>
-        <Icon
-          source={ready ? 'check-decagram-outline' : 'cellphone-arrow-down'}
-          color={theme.colors.primary}
-          size={34}
-        />
-      </View>
+      {!embedded && (
+        <View style={[styles.icon, { backgroundColor: theme.colors.primaryContainer }]}>
+          <Icon
+            source={ready ? 'check-decagram-outline' : 'cellphone-arrow-down'}
+            color={theme.colors.primary}
+            size={34}
+          />
+        </View>
+      )}
       <Text
         accessibilityRole="header"
         style={[styles.title, { color: theme.app.colors.textPrimary }]}
@@ -114,6 +123,7 @@ export function UpdateCard({
 }
 const styles = StyleSheet.create({
   card: { borderRadius: 26, padding: 24, gap: 18, width: '100%' },
+  embedded: { padding: 0, borderRadius: 0 },
   icon: { width: 68, height: 68, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
   copy: { fontSize: 15, lineHeight: 23 },

@@ -1,107 +1,86 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, {
-  Circle,
-  Defs,
-  G,
-  LinearGradient,
-  Path,
-  Rect,
-  Stop,
-  Text as SvgText,
-} from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 
-import { premiumColors as colors } from './premium-style';
+import { MochiOtter } from '@modules/hydration/components/mochi-otter';
+import {
+  MochiShore,
+  RiverBackdrop,
+  useMochiMotion,
+} from '@modules/hydration/components/mochi-river';
 
+import { usePremiumStyle, type PremiumColors } from './premium-style';
+
+const water = '#5098aa';
+
+/** Mochi between the two things Plus adds: a widget and a watch. */
 export function PremiumArtwork({ compact = false }: { compact?: boolean }) {
+  const { colors, styles } = usePremiumStyle(createStyles);
+  const { motion } = useMochiMotion();
+  const height = compact ? 158 : 196;
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.art, compact && { height: 124 }]}
+      style={[styles.art, { height }]}
     >
-      <Svg width="100%" height="100%" viewBox="0 0 360 180">
-        <Defs>
-          <LinearGradient id="plusTile" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#284F55" />
-            <Stop offset="1" stopColor="#14343D" />
-          </LinearGradient>
-          <LinearGradient id="plusWater" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#D9F9EF" />
-            <Stop offset="0.55" stopColor="#93DDCC" />
-            <Stop offset="1" stopColor="#41A5AE" />
-          </LinearGradient>
-        </Defs>
-        <Circle cx="180" cy="90" r="79" fill="none" stroke={colors.border} strokeOpacity="0.5" />
-        <Circle cx="180" cy="90" r="59" fill="none" stroke={colors.border} strokeOpacity="0.4" />
-        <G transform="translate(27 46) rotate(-9 68 53)">
-          <Rect width="135" height="107" rx="22" fill="url(#plusTile)" stroke="#4A6970" />
-          <SvgText x="16" y="25" fill={colors.muted} fontSize="10" fontWeight="600">
-            TODAY’S WATER
+      <RiverBackdrop />
+      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 400 180">
+        <G transform="translate(16 38) rotate(-7 60 45)">
+          <Rect width="116" height="92" rx="20" fill={colors.surface} stroke={colors.border} />
+          <SvgText x="14" y="24" fill={colors.muted} fontSize="10" fontWeight="700">
+            Today
           </SvgText>
-          <SvgText x="16" y="53" fill={colors.text} fontSize="25" fontWeight="700">
+          <SvgText x="14" y="48" fill={colors.text} fontSize="22" fontWeight="900">
             1,500
           </SvgText>
-          <SvgText x="93" y="53" fill={colors.muted} fontSize="12">
+          <SvgText x="79" y="48" fill={colors.muted} fontSize="11">
             ml
           </SvgText>
-          <Rect x="16" y="66" width="103" height="5" rx="2.5" fill="#3A5960" />
-          <Rect x="16" y="66" width="76" height="5" rx="2.5" fill={colors.mint} />
-          <SvgText x="16" y="90" fill={colors.mint} fontSize="11">
+          <Rect x="14" y="57" width="88" height="8" rx="4" fill={colors.raised} />
+          <Rect x="14" y="57" width="66" height="8" rx="4" fill={water} />
+          <SvgText x="14" y="81" fill={colors.accent} fontSize="11" fontWeight="700">
             + Add water
           </SvgText>
         </G>
-        <G transform="translate(247 24) rotate(12 32 65)">
-          <Rect x="16" y="0" width="35" height="133" rx="13" fill="#2C474B" />
-          <Rect x="0" y="24" width="67" height="87" rx="24" fill="#446064" />
-          <Rect x="4" y="28" width="59" height="79" rx="21" fill="#0D252C" />
-          <Circle cx="33.5" cy="64" r="20" stroke="#304E53" strokeWidth="5" fill="none" />
+        <G transform="translate(300 24) rotate(9 32 62)">
+          <Rect x="17" y="0" width="34" height="126" rx="13" fill="#b5532c" />
+          <Rect x="0" y="22" width="68" height="82" rx="24" fill="#50382d" />
+          <Rect x="4" y="26" width="60" height="74" rx="21" fill={colors.surface} />
+          <Circle cx="34" cy="63" r="21" stroke={colors.raised} strokeWidth="6" fill="none" />
           <Path
-            d="M33.5 44 A20 20 0 1 1 13.5 64"
-            stroke={colors.mint}
-            strokeWidth="5"
+            d="M34 42 A21 21 0 1 1 13 63"
+            stroke={water}
+            strokeWidth="6"
             strokeLinecap="round"
             fill="none"
           />
           <SvgText
-            x="33.5"
-            y="69"
+            x="34"
+            y="68"
             textAnchor="middle"
             fill={colors.text}
-            fontWeight="700"
+            fontWeight="900"
             fontSize="12"
           >
             75%
           </SvgText>
-          <SvgText x="33.5" y="96" textAnchor="middle" fill={colors.muted} fontSize="7">
-            STAY HYDRATED
-          </SvgText>
         </G>
-        <G transform="translate(143 28)">
-          <Path
-            d="M40 0 C33 17 0 51 0 76 A40 40 0 0 0 80 76 C80 51 47 17 40 0Z"
-            fill="url(#plusWater)"
-            stroke="#B8EFE0"
-          />
-          <Path
-            d="M16 67 C13 83 21 95 33 98"
-            stroke="#E2FFF6"
-            strokeWidth="5"
-            strokeLinecap="round"
-            fill="none"
-            opacity="0.8"
-          />
-        </G>
-        <Path
-          d="M238 8 L241 17 L250 20 L241 23 L238 32 L235 23 L226 20 L235 17Z"
-          fill={colors.gold}
-        />
-        <Circle cx="113" cy="22" r="3" fill={colors.gold} />
-        <Circle cx="231" cy="161" r="2" fill={colors.mint} />
       </Svg>
+      <MochiOtter motion={motion} pose="joy" size={height - 18} />
+      <MochiShore height={34} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  art: { height: 174, width: '100%', maxWidth: 400, alignSelf: 'center' },
-});
+const createStyles = (colors: PremiumColors) =>
+  StyleSheet.create({
+    art: {
+      alignItems: 'center',
+      backgroundColor: colors.background,
+      justifyContent: 'flex-end',
+      marginBottom: 10,
+      marginHorizontal: -24,
+      overflow: 'hidden',
+      paddingBottom: 12,
+    },
+  });

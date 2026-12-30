@@ -1,6 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { completeOnboarding, getOnboardingState } from '../repository/onboarding-storage';
+import {
+  completeOnboarding,
+  getOnboardingState,
+  subscribeToOnboarding,
+} from '../repository/onboarding-storage';
 import type { OnboardingState, ReminderPreference } from '../types';
 
 type CompleteOnboardingInput = {
@@ -14,6 +18,8 @@ export const useOnboardingState = () => {
   const refresh = useCallback(() => {
     setState(getOnboardingState());
   }, []);
+
+  useEffect(() => subscribeToOnboarding(refresh), [refresh]);
 
   const complete = useCallback((input: CompleteOnboardingInput) => {
     const nextState = completeOnboarding(input);

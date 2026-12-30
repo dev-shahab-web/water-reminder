@@ -33,7 +33,7 @@ describe('Theme studio', () => {
     await waitFor(() => expect(screen.getByText('Google Sans Flex')).toBeTruthy());
     expect(apply).not.toHaveBeenCalled();
     expect(unlock).not.toHaveBeenCalled();
-    expect(screen.getByRole('radio', { name: 'Preview Ocean theme, applied' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Preview Mochi theme, applied' })).toBeTruthy();
     fireEvent.press(screen.getByRole('radio', { name: 'Dark theme preview' }));
     expect(screen.getByTestId('theme-live-preview')).toHaveStyle({
       backgroundColor: applyPremiumTheme(appDarkTheme, 'expressive').colors.background,
@@ -47,7 +47,7 @@ describe('Theme studio', () => {
     expect(apply).not.toHaveBeenCalled();
   });
 
-  it('requires a deliberate Apply and lets members return to Ocean', () => {
+  it('requires a deliberate Apply and lets members return to Mochi', () => {
     const apply = jest.fn();
     const unlock = jest.fn();
     const view = render(
@@ -60,7 +60,7 @@ describe('Theme studio', () => {
     expect(apply).toHaveBeenLastCalledWith('rose');
     view.rerender(<ThemeStudio active applied="rose" onApply={apply} onUnlock={unlock} />);
     expect(screen.getByTestId('apply-premium-theme')).toBeDisabled();
-    fireEvent.press(screen.getByRole('radio', { name: 'Preview Ocean theme' }));
+    fireEvent.press(screen.getByRole('radio', { name: 'Preview Mochi theme' }));
     fireEvent.press(screen.getByTestId('apply-premium-theme'));
     expect(apply).toHaveBeenLastCalledWith('default');
     expect(unlock).not.toHaveBeenCalled();

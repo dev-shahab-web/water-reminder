@@ -27,9 +27,9 @@ export const premiumConfig = {
     },
     wearOs: {
       title: 'Wear OS companion',
-      description: 'A little hydration help on your wrist.',
+      description: 'Log drinks and check your progress on your watch.',
       icon: 'watch-variant',
-      available: false,
+      available: true,
     },
     icons: {
       title: 'Premium app icons',

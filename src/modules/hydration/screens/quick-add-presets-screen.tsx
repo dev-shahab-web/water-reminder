@@ -1,12 +1,12 @@
 import { GlassSurface } from '@shared/components/glass-surface';
 import { useState } from 'react';
-import { Alert, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { showDialog } from '@shared/dialog/dialog-service';
 import { Text, TextInput } from '@shared/components/themed-text';
 import { router } from 'expo-router';
 import { useTheme } from 'react-native-paper';
 
 import {
-  AppScreen,
   IconButton,
   MaterialCommunityIcon,
   PrimaryButton,
@@ -24,6 +24,7 @@ import {
 } from '@modules/settings/utils/settings-options';
 
 import type { QuickAddPreset } from '../types';
+import { MochiScreen } from '../components/mochi-screen';
 import { GlassIllustration } from '../components/glass-illustration';
 import {
   maxQuickAddPresetAmountMl,
@@ -90,7 +91,7 @@ export function QuickAddPresetsScreen() {
   };
 
   const confirmRemovePreset = (preset: QuickAddPreset) => {
-    Alert.alert(
+    showDialog(
       'Remove quick add preset?',
       `${formatMeasurementAmount(preset.amountMl, capacityUnit)} will leave Quick add.`,
       [
@@ -144,46 +145,13 @@ export function QuickAddPresetsScreen() {
   };
 
   return (
-    <AppScreen scrollable style={styles.screen}>
-      <View style={styles.header}>
-        <IconButton
-          accessibilityLabel="Go back"
-          icon="back"
-          onPress={() => {
-            router.back();
-          }}
-          style={styles.headerButton}
-        />
-        <View style={styles.headerCopy}>
-          <Text
-            accessibilityRole="header"
-            style={[
-              styles.title,
-              {
-                color: theme.app.colors.textPrimary,
-                fontFamily: theme.app.typography.fontFamily.display,
-                fontSize: theme.app.typography.fontSize.title,
-                lineHeight: theme.app.typography.lineHeight.title,
-              },
-            ]}
-          >
-            My glasses
-          </Text>
-          <Text
-            style={[
-              styles.subtitle,
-              {
-                color: theme.app.colors.textSecondary,
-                fontSize: theme.app.typography.fontSize.body,
-                lineHeight: theme.app.typography.lineHeight.body,
-              },
-            ]}
-          >
-            Choose your glass capacities for one-tap water logging.
-          </Text>
-        </View>
-      </View>
-
+    <MochiScreen
+      message="Pick our favorite mugs!"
+      onBack={() => {
+        router.back();
+      }}
+      title="My glasses"
+    >
       <View style={styles.section}>
         <SectionHeader
           title="Choose glass sizes"
@@ -443,7 +411,7 @@ export function QuickAddPresetsScreen() {
           </GlassSurface>
         ))}
       </View>
-    </AppScreen>
+    </MochiScreen>
   );
 }
 

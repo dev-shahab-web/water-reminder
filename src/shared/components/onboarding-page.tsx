@@ -15,6 +15,8 @@ type OnboardingPageProps = {
   actions: ReactNode;
   children: ReactNode;
   currentStep: number;
+  /** Illustration that runs behind the status bar. */
+  hero?: ReactNode;
   totalSteps: number;
 };
 
@@ -22,6 +24,7 @@ export function OnboardingPage({
   actions,
   children,
   currentStep,
+  hero,
   totalSteps,
 }: OnboardingPageProps) {
   const reduceMotion = useAppReduceMotion();
@@ -45,7 +48,12 @@ export function OnboardingPage({
   }));
 
   return (
-    <ScreenContainer scrollable style={styles.screen}>
+    <ScreenContainer
+      bleedTop={hero !== undefined}
+      scrollable
+      style={[styles.screen, hero !== undefined && styles.underHero]}
+    >
+      {hero}
       <ProgressIndicator currentStep={currentStep} totalSteps={totalSteps} />
       <Animated.View style={[styles.body, animatedStyle]}>{children}</Animated.View>
       <View style={styles.actions}>{actions}</View>
@@ -63,6 +71,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   screen: {
-    gap: 28,
+    gap: 24,
+  },
+  underHero: {
+    paddingTop: 0,
   },
 });

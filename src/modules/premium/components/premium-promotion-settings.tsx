@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Alert, Linking, Switch } from 'react-native';
+import { Linking } from 'react-native';
+import { AppSwitch } from '@shared/components/app-switch';
+import { showDialog } from '@shared/dialog/dialog-service';
 
 import { premiumConfig } from '@core/config/premium-config';
 import { SettingsRow } from '@modules/settings/components/settings-row';
@@ -22,7 +24,7 @@ export function PremiumPromotionSettings() {
         await ensurePremiumPromotionChannel();
         const permission = await requestNotificationPermissions();
         if (!permission.granted) {
-          Alert.alert(
+          showDialog(
             'Notifications are off',
             'Enable notifications in Android settings to receive Plus tips and offers.',
             [
@@ -40,7 +42,7 @@ export function PremiumPromotionSettings() {
       }
       await changeDailyOffers(enabled);
     } catch {
-      Alert.alert(
+      showDialog(
         'Reminder update failed',
         'Please try again. You can also turn off Plus tips & offers in Android notification settings.',
       );
@@ -58,7 +60,7 @@ export function PremiumPromotionSettings() {
           : `One silent reminder around ${time} about widgets, themes and icons. Optional; turn off anytime.${status === 'unavailable' ? ' Starts when Google Play plans are available.' : ''}`
       }
     >
-      <Switch
+      <AppSwitch
         testID="premium-daily-offers"
         accessibilityLabel="Daily Plus tips and offers"
         value={preferences.dailyOffers && !access.active && !pending}

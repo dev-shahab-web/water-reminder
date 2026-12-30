@@ -1,23 +1,20 @@
-import { GlassSurface } from '@shared/components/glass-surface';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Modal, StyleSheet, Switch, View } from 'react-native';
+import { Keyboard, Linking, StyleSheet, View } from 'react-native';
+import { AppSwitch } from '@shared/components/app-switch';
+import { showDialog } from '@shared/dialog/dialog-service';
 import { Text, TextInput } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
 import { appConfig, releaseLinks } from '@core/config';
+import { MochiScreen } from '@modules/hydration/components/mochi-screen';
+import { MochiSheet } from '@modules/hydration/components/mochi-sheet';
 import { HealthConnectCard } from '@modules/health-connect';
 import { PremiumBanner } from '@modules/premium/components/premium-banner';
 import { PremiumPromotionSettings } from '@modules/premium/components/premium-promotion-settings';
 import { EngagementSettings } from '@modules/app-engagement/components/engagement-settings';
 import { trackEvent } from '@platform/telemetry';
-import {
-  AppScreen,
-  IconButton,
-  PrimaryButton,
-  SecondaryButton,
-  SectionHeader,
-} from '@shared/components';
+import { PrimaryButton, SecondaryButton } from '@shared/components';
 import type { AppTheme } from '@shared/theme';
 
 import { SegmentedSetting } from '../components/segmented-setting';
@@ -45,14 +42,14 @@ const startOfDayOptions = [
 
 const openUrl = async (url: string, fallbackMessage: string) => {
   if (url.length === 0) {
-    Alert.alert('Link unavailable', fallbackMessage);
+    showDialog('Link unavailable', fallbackMessage);
     return;
   }
 
   try {
     await Linking.openURL(url);
   } catch {
-    Alert.alert('Could not open link', fallbackMessage);
+    showDialog('Could not open link', fallbackMessage);
   }
 };
 
@@ -92,16 +89,17 @@ export function SettingsScreen() {
     const parsedAmount = Number.parseInt(goalInput, 10);
 
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      Alert.alert('Goal needs a number', 'Enter a daily goal greater than zero.');
+      showDialog('Goal needs a number', 'Enter a daily goal greater than zero.');
       return;
     }
 
+    Keyboard.dismiss();
     updateGoalAmount(parsedAmount);
     setGoalDraft(undefined);
   };
 
   const confirmResetStatistics = () => {
-    Alert.alert(
+    showDialog(
       'Reset statistics?',
       'Statistics are calculated from local hydration history. This clears the local history used for charts and streaks.',
       [
@@ -118,7 +116,7 @@ export function SettingsScreen() {
   };
 
   const confirmDeleteHistory = () => {
-    Alert.alert(
+    showDialog(
       'Delete all hydration history?',
       'This removes every local water log from this device. It cannot be undone.',
       [
@@ -135,7 +133,7 @@ export function SettingsScreen() {
   };
 
   const confirmImport = () => {
-    Alert.alert(
+    showDialog(
       'Import hydration data?',
       'This replaces the local hydration history on this device with the imported export.',
       [
@@ -147,7 +145,7 @@ export function SettingsScreen() {
               setImportPayload('');
               setImportVisible(false);
             } catch {
-              Alert.alert('Import failed', 'Use a valid Water Reminder export.');
+              showDialog('Import failed', 'Use a valid Water Reminder export.');
             }
           },
           text: 'Import',
@@ -163,7 +161,7 @@ export function SettingsScreen() {
       return;
     }
 
-    Alert.alert(
+    showDialog(
       'Privacy Policy',
       'Hydration records and Health Connect data are stored locally and are never included in telemetry. When enabled, anonymous usage events and crash diagnostics may be sent to Google Firebase to improve reliability.',
     );
@@ -176,7 +174,7 @@ export function SettingsScreen() {
       return;
     }
 
-    Alert.alert(
+    showDialog(
       'Terms',
       'Water Reminder is a general wellness utility. It does not provide medical advice. You control local data, reminders, and optional Health Connect access from this device.',
     );
@@ -188,7 +186,7 @@ export function SettingsScreen() {
       return;
     }
 
-    Alert.alert(
+    showDialog(
       'Open Source Licenses',
       'This app is built with open-source software including Expo, React Native, React Native Paper, Redux Toolkit, React Query, Reanimated, MMKV, SQLite, React Native Firebase, Health Connect libraries, and Android Jetpack Glance. Notices are included with the release documentation.',
     );
@@ -215,46 +213,14 @@ export function SettingsScreen() {
   };
 
   return (
-    <AppScreen scrollable style={styles.screen}>
-      <View style={styles.header}>
-        <IconButton
-          accessibilityLabel="Go back"
-          icon="back"
-          onPress={() => {
-            router.back();
-          }}
-          style={styles.headerButton}
-        />
-        <View style={styles.headerCopy}>
-          <Text
-            accessibilityRole="header"
-            style={[
-              styles.title,
-              {
-                color: theme.app.colors.textPrimary,
-                fontFamily: theme.app.typography.fontFamily.display,
-                fontSize: theme.app.typography.fontSize.title,
-                lineHeight: theme.app.typography.lineHeight.title,
-              },
-            ]}
-          >
-            Settings
-          </Text>
-          <Text
-            style={[
-              styles.subtitle,
-              {
-                color: theme.app.colors.textSecondary,
-                fontSize: theme.app.typography.fontSize.body,
-                lineHeight: theme.app.typography.lineHeight.body,
-              },
-            ]}
-          >
-            Personalize Water Reminder without adding clutter.
-          </Text>
-        </View>
-      </View>
-
+    <MochiScreen
+      message="Make yourself at home."
+      onBack={() => {
+        router.back();
+      }}
+      paused={importVisible || exportPayload !== undefined}
+      title="Settings"
+    >
       {statusMessage === undefined ? null : (
         <Text
           accessibilityLiveRegion="polite"
@@ -368,7 +334,7 @@ export function SettingsScreen() {
           label="Reduce motion"
           supportingText="Keeps transitions quieter across product surfaces."
         >
-          <Switch
+          <AppSwitch
             accessibilityLabel="Reduce motion"
             onValueChange={updateReduceMotion}
             value={settings.reduceMotion}
@@ -385,7 +351,7 @@ export function SettingsScreen() {
           label="Water sounds"
           supportingText="A soft pour when you log water. Respects silent mode and media volume."
         >
-          <Switch
+          <AppSwitch
             accessibilityLabel="Water sounds"
             onValueChange={updateLogSoundEnabled}
             value={settings.logSoundEnabled}
@@ -402,7 +368,7 @@ export function SettingsScreen() {
           label="Share anonymous diagnostics"
           supportingText="Help improve Water Reminder by sharing anonymous app usage and crash diagnostics. Hydration and Health Connect data are never included."
         >
-          <Switch
+          <AppSwitch
             accessibilityLabel="Share anonymous diagnostics"
             onValueChange={(enabled) => {
               void updateShareAnonymousDiagnostics(enabled);
@@ -540,7 +506,7 @@ export function SettingsScreen() {
         theme={theme}
         visible={importVisible}
       />
-    </AppScreen>
+    </MochiScreen>
   );
 }
 
@@ -554,41 +520,31 @@ function ExportModal({
   theme: AppTheme;
 }) {
   return (
-    <Modal animationType="fade" transparent visible={payload !== undefined}>
-      <View style={styles.modalBackdrop}>
-        <GlassSurface
-          tone="elevated"
-          style={[
-            styles.modalCard,
-            {
-              borderRadius: theme.app.radius.lg,
-            },
-          ]}
-        >
-          <SectionHeader
-            subtitle="This local export can be imported again from Settings."
-            title="Export ready"
-          />
-          <TextInput
-            accessibilityLabel="Hydration database export"
-            editable={false}
-            multiline
-            style={[
-              styles.payloadInput,
-              {
-                backgroundColor: theme.app.colors.surfaceSubtle,
-                borderColor: theme.app.colors.borderSubtle,
-                borderRadius: theme.app.radius.md,
-                color: theme.app.colors.textPrimary,
-                fontSize: theme.app.typography.fontSize.caption,
-              },
-            ]}
-            value={payload}
-          />
-          <PrimaryButton label="Done" onPress={onClose} />
-        </GlassSurface>
-      </View>
-    </Modal>
+    <MochiSheet
+      actions={<PrimaryButton label="Done" onPress={onClose} style={styles.pill} />}
+      onClose={onClose}
+      pose="joy"
+      subtitle="This local export can be imported again from Settings."
+      title="Export ready"
+      visible={payload !== undefined}
+    >
+      <TextInput
+        accessibilityLabel="Hydration database export"
+        editable={false}
+        multiline
+        style={[
+          styles.payloadInput,
+          {
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.app.colors.borderSubtle,
+            borderRadius: theme.app.radius.md,
+            color: theme.app.colors.textPrimary,
+            fontSize: theme.app.typography.fontSize.caption,
+          },
+        ]}
+        value={payload}
+      />
+    </MochiSheet>
   );
 }
 
@@ -608,65 +564,48 @@ function ImportModal({
   visible: boolean;
 }) {
   return (
-    <Modal animationType="fade" transparent visible={visible}>
-      <View style={styles.modalBackdrop}>
-        <GlassSurface
-          tone="elevated"
-          style={[
-            styles.modalCard,
-            {
-              borderRadius: theme.app.radius.lg,
-            },
-          ]}
-        >
-          <SectionHeader
-            subtitle="Import replaces local hydration history on this device."
-            title="Import database"
-          />
-          <TextInput
-            accessibilityLabel="Water Reminder export JSON"
-            multiline
-            onChangeText={onChange}
-            placeholder="Paste Water Reminder export JSON"
-            placeholderTextColor={theme.app.colors.textSecondary}
-            style={[
-              styles.payloadInput,
-              {
-                backgroundColor: theme.app.colors.surfaceSubtle,
-                borderColor: theme.app.colors.borderSubtle,
-                borderRadius: theme.app.radius.md,
-                color: theme.app.colors.textPrimary,
-                fontSize: theme.app.typography.fontSize.caption,
-              },
-            ]}
-            value={importPayload}
-          />
-          <View style={styles.modalActions}>
-            <SecondaryButton label="Cancel" onPress={onCancel} style={styles.modalButton} />
-            <PrimaryButton label="Import" onPress={onImport} style={styles.modalButton} />
+    <MochiSheet
+      actions={
+        <View style={styles.modalActions}>
+          <View style={styles.modalButton}>
+            <SecondaryButton label="Cancel" onPress={onCancel} style={styles.pill} />
           </View>
-        </GlassSurface>
-      </View>
-    </Modal>
+          <View style={styles.modalButton}>
+            <PrimaryButton label="Import" onPress={onImport} style={styles.pill} />
+          </View>
+        </View>
+      }
+      dismissOnOutsideTap={false}
+      onClose={onCancel}
+      subtitle="Import replaces local hydration history on this device."
+      title="Import database"
+      visible={visible}
+    >
+      <TextInput
+        accessibilityLabel="Water Reminder export JSON"
+        multiline
+        onChangeText={onChange}
+        placeholder="Paste Water Reminder export JSON"
+        placeholderTextColor={theme.app.colors.textSecondary}
+        style={[
+          styles.payloadInput,
+          {
+            backgroundColor: theme.colors.surface,
+            borderColor: theme.app.colors.borderSubtle,
+            borderRadius: theme.app.radius.md,
+            color: theme.app.colors.textPrimary,
+            fontSize: theme.app.typography.fontSize.caption,
+          },
+        ]}
+        value={importPayload}
+      />
+    </MochiSheet>
   );
 }
 
 const styles = StyleSheet.create({
   goalEditor: {
     gap: 10,
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 12,
-  },
-  headerButton: {
-    flexShrink: 0,
-  },
-  headerCopy: {
-    flex: 1,
-    gap: 4,
-    minWidth: 0,
   },
   inlineForm: {
     alignItems: 'center',
@@ -682,40 +621,25 @@ const styles = StyleSheet.create({
   },
   modalActions: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 10,
   },
-  modalBackdrop: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.38)',
-    flex: 1,
-    justifyContent: 'center',
-    padding: 20,
-  },
   modalButton: {
-    flexGrow: 1,
-  },
-  modalCard: {
-    gap: 16,
-    maxWidth: 560,
-    padding: 20,
-    width: '100%',
+    flex: 1,
   },
   payloadInput: {
     borderWidth: 1,
     maxHeight: 260,
-    minHeight: 180,
+    minHeight: 140,
     padding: 12,
     textAlignVertical: 'top',
+  },
+  pill: {
+    borderRadius: 28,
+    minHeight: 54,
   },
   saveButton: {
     minHeight: 52,
     paddingHorizontal: 20,
-  },
-  screen: {
-    alignSelf: 'center',
-    maxWidth: 640,
-    width: '100%',
   },
   sectionGroup: {
     gap: 12,
@@ -724,9 +648,5 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     padding: 12,
     textAlign: 'center',
-  },
-  subtitle: {},
-  title: {
-    fontWeight: '800',
   },
 });

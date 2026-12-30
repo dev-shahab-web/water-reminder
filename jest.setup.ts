@@ -21,3 +21,22 @@ jest.mock('@react-native-firebase/crashlytics', () => {
 
   return crashlytics;
 });
+
+// The native graphics engine is not available here, so canvases stay empty.
+jest.mock('@shopify/react-native-skia', () => {
+  const anything = (): unknown =>
+    new Proxy(() => undefined, {
+      apply: () => anything(),
+      get: (_, name) =>
+        name === Symbol.iterator || name === 'then' || name === Symbol.toPrimitive
+          ? undefined
+          : anything(),
+    });
+  return {
+    Canvas: () => null,
+    Picture: () => null,
+    Skia: anything(),
+    TileMode: { Clamp: 0 },
+    loadData: async () => null,
+  };
+});

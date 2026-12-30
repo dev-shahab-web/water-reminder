@@ -27,7 +27,7 @@ All three purchase choices grant the same Plus access in the app; there is no
 separate entitlement-ID configuration to enter in Google Play.
 
 Keep Wear OS out of the available benefits until the companion is implemented.
-It is currently marked **Coming soon**.
+The companion is included with Plus.
 [Google's subscription guide](https://support.google.com/googleplay/android-developer/answer/140504?hl=en)
 
 ## 3. Add monthly and yearly base plans

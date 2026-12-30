@@ -1,13 +1,27 @@
-// A dedicated palette keeps the Plus experience consistent across entry points.
-export const premiumColors = {
-  background: '#081F26',
-  surface: '#112E36',
-  raised: '#1C3B42',
-  border: '#34525A',
-  text: '#F3F7F4',
-  muted: '#B1C8CA',
-  gold: '#EED6A3',
-  goldText: '#233029',
-  mint: '#93DDCC',
-  selected: '#233F40',
-} as const;
+import { useMemo } from 'react';
+import { useTheme } from 'react-native-paper';
+
+import type { AppTheme } from '@shared/theme';
+
+const premiumColors = ({ colors }: Pick<AppTheme, 'colors'>) => ({
+  accent: colors.primary,
+  background: colors.background,
+  border: colors.outline,
+  muted: colors.onSurfaceVariant,
+  onAccent: colors.onPrimary,
+  raised: colors.surfaceVariant,
+  selected: colors.primaryContainer,
+  surface: colors.surface,
+  text: colors.onSurface,
+});
+
+export type PremiumColors = ReturnType<typeof premiumColors>;
+
+/** Plus surfaces follow whichever palette the rest of the app is wearing. */
+export function usePremiumStyle<T>(createStyles: (colors: PremiumColors) => T) {
+  const theme = useTheme<AppTheme>();
+  return useMemo(() => {
+    const colors = premiumColors(theme);
+    return { colors, styles: createStyles(colors) };
+  }, [createStyles, theme]);
+}

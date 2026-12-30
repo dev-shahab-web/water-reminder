@@ -1,10 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { AppState, Alert, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { AppState } from 'react-native';
+import { showDialog } from '@shared/dialog/dialog-service';
 import { usePathname } from 'expo-router';
-import { useTheme } from 'react-native-paper';
-import type { AppTheme } from '@shared/theme';
 import { logger } from '@core/logger';
 import { getOnboardingState } from '@modules/onboarding/repository/onboarding-storage';
+import { MochiSheet } from '@modules/hydration/components/mochi-sheet';
 import { SecondaryButton } from '@shared/components';
 import { UpdateCard } from './update-card';
 import {
@@ -18,7 +18,6 @@ import {
 } from '../services/engagement-service';
 
 export function EngagementRuntime() {
-  const theme = useTheme<AppTheme>();
   const pathname = usePathname();
   const { update, checking, busy } = useSyncExternalStore(
     subscribeEngagement,
@@ -68,34 +67,33 @@ export function EngagementRuntime() {
     try {
       await performAppUpdate();
     } catch {
-      Alert.alert('Update unavailable', 'Please try again from Settings → App updates.');
+      showDialog('Update unavailable', 'Please try again from Settings → App updates.');
     }
   };
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={later}>
-      <View style={styles.backdrop}>
-        <ScrollView contentContainerStyle={styles.scroll} bounces={false}>
-          <View accessibilityViewIsModal style={styles.panel}>
-            <UpdateCard
-              update={update}
-              checking={checking}
-              busy={busy}
-              onUpdate={() => {
-                void start();
-              }}
-            />
-            <View style={[styles.later, { backgroundColor: theme.app.colors.surfaceBase }]}>
-              <SecondaryButton testID="app-update-later" label="Maybe later" onPress={later} />
-            </View>
-          </View>
-        </ScrollView>
-      </View>
-    </Modal>
+    <MochiSheet
+      actions={
+        <SecondaryButton
+          testID="app-update-later"
+          label="Maybe later"
+          onPress={later}
+          style={{ borderRadius: 28 }}
+        />
+      }
+      closeLabel="Maybe later"
+      onClose={later}
+      pose="joy"
+      visible={visible}
+    >
+      <UpdateCard
+        embedded
+        update={update}
+        checking={checking}
+        busy={busy}
+        onUpdate={() => {
+          void start();
+        }}
+      />
+    </MochiSheet>
   );
 }
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0, 20, 26, 0.65)', padding: 24 },
-  scroll: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 32 },
-  panel: { width: '100%', maxWidth: 480, gap: 12 },
-  later: { borderRadius: 18 },
-});

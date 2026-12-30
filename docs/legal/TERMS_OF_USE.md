@@ -40,8 +40,7 @@ They use a separate silent notification channel and stop when the app recognizes
 active Plus access or a pending payment.
 
 Widgets, premium themes and Android app icons require verified Plus access. Core
-hydration tracking remains free. Wear OS support is coming soon and is not included
-as an available feature in this release. Purchase restoration uses the Google Play
+hydration tracking remains free. The Wear OS companion requires Plus and a paired watch. Purchase restoration uses the Google Play
 account that owns the purchase. Internet access is required to verify ownership;
 previously verified access can be used offline for up to 24 hours in the default
 configuration. Refunds, expiration or revocation can remove premium access.

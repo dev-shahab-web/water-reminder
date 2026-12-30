@@ -1,14 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { showDialog } from '@shared/dialog/dialog-service';
 import { Text } from '@shared/components/themed-text';
 import { Icon, useTheme } from 'react-native-paper';
 import Svg, { Path } from 'react-native-svg';
 
-import { premiumConfig } from '@core/config/premium-config';
+import { MochiScreen } from '@modules/hydration/components/mochi-screen';
 import { SettingsRow } from '@modules/settings/components/settings-row';
 import { SettingsSection } from '@modules/settings/components/settings-section';
-import { AppScreen, BrandMark, IconButton } from '@shared/components';
+import { BrandMark } from '@shared/components';
 import type { AppTheme } from '@shared/theme';
 import { isPremiumThemeId } from '@shared/theme/premium-themes';
 import { usePremiumAccess } from '../hooks/use-premium-access';
@@ -60,29 +61,19 @@ export function PremiumSettingsScreen() {
     try {
       await changePremiumIcon(id);
     } catch (error) {
-      Alert.alert('Icon unavailable', error instanceof Error ? error.message : 'Please try again.');
+      showDialog('Icon unavailable', error instanceof Error ? error.message : 'Please try again.');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <AppScreen scrollable>
-      <View style={styles.header}>
-        <IconButton
-          accessibilityLabel="Go back"
-          icon="back"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))}
-        />
-        <View style={styles.copy}>
-          <Text accessibilityRole="header" style={[styles.title, { color }]}>
-            Your Plus
-          </Text>
-          <Text style={{ color: theme.app.colors.textSecondary }}>
-            Small details. A more personal daily ritual.
-          </Text>
-        </View>
-      </View>
+    <MochiScreen
+      message={active ? 'Let’s dress things up!' : 'A little more us.'}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/settings'))}
+      pose={active ? 'joy' : 'hello'}
+      title="Your Plus"
+    >
       {!active && <PremiumBanner />}
       <SettingsSection
         title="Theme studio"
@@ -165,7 +156,7 @@ export function PremiumSettingsScreen() {
           supportingText="See your progress and log water from your home screen."
           onPress={() =>
             active
-              ? Alert.alert(
+              ? showDialog(
                   'Add a widget',
                   'Touch and hold an empty space on your home screen, choose Widgets, then select Water Reminder.',
                 )
@@ -175,7 +166,7 @@ export function PremiumSettingsScreen() {
         <SettingsRow
           icon="watch-variant"
           label="Wear OS companion"
-          value={premiumConfig.features.wearOs.available ? 'Plus' : 'Coming soon'}
+          value="Plus"
           supportingText="Daily progress and quick water logging, with your phone’s theme."
           onPress={() => router.push('/wear-settings')}
         />
@@ -205,7 +196,7 @@ export function PremiumSettingsScreen() {
             onPress={() => {
               void Linking.openURL('https://play.google.com/store/account/subscriptions').catch(
                 () =>
-                  Alert.alert(
+                  showDialog(
                     'Open Google Play',
                     'Go to Payments & subscriptions, then Subscriptions.',
                   ),
@@ -214,14 +205,11 @@ export function PremiumSettingsScreen() {
           />
         )}
       </SettingsSection>
-    </AppScreen>
+    </MochiScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', gap: 16, alignItems: 'center' },
-  copy: { flex: 1, gap: 6 },
-  title: { fontSize: 26, fontWeight: '700' },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   choice: {
     flexGrow: 1,

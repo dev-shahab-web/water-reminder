@@ -132,6 +132,5 @@ The Pixel 7 / Galaxy Watch4 production pair passed these checks with real test
 account Plus, goal/units/presets/theme propagation, a live tile, a SHORT_TEXT
 complication and 150% font-size layouts. Physical midnight/24-hour expiry,
 extended battery use, TalkBack, RANGED_VALUE rendering, background Health Connect
-and Play lifecycle/delivery remain release checks. The `features.wearOs.available`
-marketing flag stays false until these checks and the Wear Play release are ready.
+and Play lifecycle/delivery remain release checks.
 See [the verification report](quality/WEAR_OS_VERIFICATION.md) for evidence and limits.

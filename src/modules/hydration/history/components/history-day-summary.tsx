@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   metric: {
-    flexBasis: 130,
+    flexBasis: 88,
     flexGrow: 1,
     gap: 4,
   },

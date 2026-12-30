@@ -1,3 +1,4 @@
+import { mochiTheme } from '@modules/hydration/components/mochi-theme';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from 'expo-router';
 import { type PropsWithChildren, useEffect, useMemo, useSyncExternalStore } from 'react';
@@ -50,7 +51,10 @@ function ThemedProviders({ children }: PropsWithChildren) {
   const active = usePremiumAccess();
   const premiumTheme = active ? preferences.theme : 'default';
   const paperTheme = useMemo(
-    () => applyPremiumTheme(isDark ? appDarkTheme : appLightTheme, premiumTheme, fontsReady),
+    () =>
+      mochiTheme(
+        applyPremiumTheme(isDark ? appDarkTheme : appLightTheme, premiumTheme, fontsReady),
+      ),
     [isDark, premiumTheme, fontsReady],
   );
   const navigationTheme = useMemo(

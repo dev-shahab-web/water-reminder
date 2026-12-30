@@ -47,5 +47,13 @@ export const TextInput = forwardRef<NativeTextInput, TextInputProps>(function Th
   ref,
 ) {
   const theme = useTheme<AppTheme>();
-  return <NativeTextInput ref={ref} {...props} style={[style, themedTextStyle(theme, style)]} />;
+  return (
+    <NativeTextInput
+      ref={ref}
+      cursorColor={theme.colors.primary}
+      selectionColor={theme.colors.primary}
+      {...props}
+      style={[style, themedTextStyle(theme, style)]}
+    />
+  );
 });

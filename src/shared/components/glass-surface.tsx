@@ -84,7 +84,9 @@ export function GlassScene({ children }: { children: ReactNode }) {
         style={[StyleSheet.absoluteFill, { backgroundColor: theme.app.colors.surfaceBase }]}
       >
         {!tonal && (
-          <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 400 900">
+          // Painted small and stretched: it is only soft color, and Android repaints the whole
+          // bitmap on the main thread every time a screen comes back.
+          <Svg preserveAspectRatio="none" style={styles.backdrop} viewBox="0 0 400 900">
             <Defs>
               <RadialGradient id={`${id}-a`} cx="-8%" cy="18%" rx="100%" ry="55%">
                 <Stop
@@ -137,7 +139,7 @@ export function GlassScene({ children }: { children: ReactNode }) {
 function useGlassMaterial(style: StyleProp<ViewStyle>, tone: GlassTone, selected: boolean) {
   const theme = useTheme<AppTheme>();
   const tonal = theme.app.presentation?.surfaceStyle === 'tonal';
-  const premium = !!theme.app.presentation && theme.app.presentation.id !== 'default';
+  const premium = tonal || (!!theme.app.presentation && theme.app.presentation.id !== 'default');
   const insideGlass = useContext(InsideGlassContext);
   const { blurTarget, reduceTransparency } = useContext(GlassSceneContext);
   const inset = tone === 'inset' || (insideGlass && tone !== 'elevated');
@@ -418,3 +420,12 @@ export function GlassPressable({
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  backdrop: {
+    height: '12.5%',
+    transform: [{ scale: 8 }],
+    transformOrigin: 'top left',
+    width: '12.5%',
+  },
+});

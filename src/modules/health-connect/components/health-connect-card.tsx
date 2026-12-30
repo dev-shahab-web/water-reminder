@@ -1,6 +1,7 @@
 import { GlassSurface } from '@shared/components/glass-surface';
 import { memo } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { showDialog } from '@shared/dialog/dialog-service';
 import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
@@ -19,7 +20,7 @@ export const HealthConnectCard = memo(function HealthConnectCard() {
   const connected = state.permissionState.granted;
 
   const confirmDisconnect = () => {
-    Alert.alert(
+    showDialog(
       'Disconnect Health Connect?',
       'Water Reminder will stop syncing hydration with Health Connect. Local tracking stays available.',
       [

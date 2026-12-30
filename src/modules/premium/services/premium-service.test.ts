@@ -35,7 +35,7 @@ jest.mock('@core/config/premium-config', () => ({
       widgets: { available: true },
       icons: { available: true },
       themes: { available: true },
-      wearOs: { available: false },
+      wearOs: { available: true },
     },
   },
 }));
@@ -85,7 +85,7 @@ describe('premium access boundaries', () => {
     await purchasePremium('monthly');
     expect(canUsePremiumFeature('widgets')).toBe(true);
     expect(canUsePremiumFeature('themes')).toBe(true);
-    expect(canUsePremiumFeature('wearOs')).toBe(false);
+    expect(canUsePremiumFeature('wearOs')).toBe(true);
   });
 
   it('does not unlock on pending payment', async () => {

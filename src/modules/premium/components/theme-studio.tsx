@@ -1,3 +1,4 @@
+import { mochiTheme } from '@modules/hydration/components/mochi-theme';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, PaperProvider, useTheme } from 'react-native-paper';
@@ -35,10 +36,12 @@ export function ThemeStudio({
   const preset = premiumThemes.find((item) => item.id === selected)!;
   const preview = useMemo(
     () =>
-      applyPremiumTheme(
-        dark ? appDarkTheme : appLightTheme,
-        selected,
-        theme.app.presentation.fontsReady,
+      mochiTheme(
+        applyPremiumTheme(
+          dark ? appDarkTheme : appLightTheme,
+          selected,
+          theme.app.presentation.fontsReady,
+        ),
       ),
     [dark, selected, theme.app.presentation.fontsReady],
   );

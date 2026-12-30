@@ -1,13 +1,16 @@
+import { MochiNavigation } from '@modules/hydration/components/mochi-navigation';
+import { MochiScreen } from '../../components/mochi-screen';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AmountEntryModal } from '@modules/hydration';
 import { useOnboardingState } from '@modules/onboarding';
 import { useSettingsSnapshot } from '@modules/settings';
-import { AppScreen, IconButton, PrimaryButton, SectionHeader } from '@shared/components';
+import { PrimaryButton, SectionHeader } from '@shared/components';
 import { EmptyState, SkeletonCard } from '@shared/motion';
 
-import { HistoryDayNavigation } from '../components/history-day-navigation';
+import type { MochiPose } from '../../components/mochi-rig';
+import { HistoryDayNavigation, HistoryWeekStrip } from '../components/history-day-navigation';
 import { HistoryDaySummary } from '../components/history-day-summary';
 import { HistoryEntryList } from '../components/history-entry-list';
 import { useHydrationHistory } from '../hooks/use-hydration-history';
@@ -18,6 +21,14 @@ export function HistoryScreen() {
   const { state } = useOnboardingState();
   const settings = useSettingsSnapshot();
   const history = useHydrationHistory(state.hydrationGoal, settings.measurementUnit, params.date);
+
+  const ready = history.status === 'ready';
+  const mochi: { message: string; pose: MochiPose } =
+    ready && history.entries.length > 0
+      ? history.summary.remainingAmount === 0
+        ? { message: 'What a lovely day!', pose: 'joy' }
+        : { message: 'Every sip counts.', pose: 'rest' }
+      : { message: 'Our little water diary.', pose: 'rest' };
 
   const renderContent = () => {
     if (history.status === 'loading') {
@@ -60,7 +71,7 @@ export function HistoryScreen() {
               selectedIsToday: isToday(history.selectedDate),
             })}
             onAction={() => {
-              router.push('/');
+              router.navigate('/');
             }}
             title={getEmptyTitle({
               hasAnyEntries: history.hasAnyEntries,
@@ -86,29 +97,18 @@ export function HistoryScreen() {
   };
 
   return (
-    <AppScreen scrollable style={styles.screen}>
-      <View style={styles.header}>
-        <IconButton
-          accessibilityLabel="Go back"
-          icon="back"
-          onPress={() => {
-            router.back();
-          }}
-          style={styles.backButton}
-        />
-        <SectionHeader
-          subtitle="Review what you logged without charts or pressure."
-          title="History"
-        />
-      </View>
-
-      <HistoryDayNavigation
-        isFutureNextDay={history.isFutureNextDay}
-        onNextDay={history.goToNextDay}
-        onPreviousDay={history.goToPreviousDay}
-        onToday={history.goToToday}
-        selectedDate={history.selectedDate}
-      />
+    <MochiScreen
+      footer={<MochiNavigation active="History" />}
+      heroContent={
+        <HistoryWeekStrip onSelectDate={history.goToDate} selectedDate={history.selectedDate} />
+      }
+      message={mochi.message}
+      paused={history.editModalVisible}
+      pose={mochi.pose}
+      size="regular"
+      title="History"
+    >
+      <HistoryDayNavigation onSelectDate={history.goToDate} selectedDate={history.selectedDate} />
 
       {renderContent()}
 
@@ -126,7 +126,7 @@ export function HistoryScreen() {
         value={history.editAmountValue}
         visible={history.editModalVisible}
       />
-    </AppScreen>
+    </MochiScreen>
   );
 }
 
@@ -154,17 +154,6 @@ function getEmptySubtitle({ hasAnyEntries, selectedIsToday }: EmptyCopyInput): s
 }
 
 const styles = StyleSheet.create({
-  header: {
-    gap: 14,
-  },
-  backButton: {
-    alignSelf: 'flex-start',
-  },
-  screen: {
-    alignSelf: 'center',
-    maxWidth: 640,
-    width: '100%',
-  },
   state: {
     gap: 16,
   },

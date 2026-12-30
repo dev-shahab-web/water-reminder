@@ -4,6 +4,7 @@ import { type StyleProp, type ViewStyle } from 'react-native';
 import { AppScreen } from './app-screen';
 
 type ScreenContainerProps = {
+  bleedTop?: boolean;
   children: ReactNode;
   scrollable?: boolean;
   style?: StyleProp<ViewStyle>;

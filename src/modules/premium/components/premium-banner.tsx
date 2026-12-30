@@ -4,9 +4,11 @@ import { Text } from '@shared/components/themed-text';
 import { Icon } from 'react-native-paper';
 
 import { useAppSelector } from '@state/store/hooks';
-import { premiumColors as colors } from './premium-style';
+import { MochiOtter } from '@modules/hydration/components/mochi-otter';
+import { usePremiumStyle, type PremiumColors } from './premium-style';
 
 export function PremiumBanner() {
+  const { colors, styles } = usePremiumStyle(createStyles);
   const access = useAppSelector((state) => state.premium.access);
   const active = access.active;
   return (
@@ -17,7 +19,7 @@ export function PremiumBanner() {
       style={({ pressed }) => [styles.banner, { opacity: pressed ? 0.8 : 1 }]}
     >
       <View style={styles.icon}>
-        <Icon source="star-four-points" color={colors.gold} size={25} />
+        <MochiOtter motion={false} pose="joy" size={68} />
       </View>
       <View style={styles.copy}>
         <Text style={styles.label}>WATER REMINDER PLUS</Text>
@@ -28,32 +30,26 @@ export function PremiumBanner() {
           {active ? 'Explore your premium features' : 'Widgets, beautiful themes & more'}
         </Text>
       </View>
-      <Icon source="arrow-right" color={colors.gold} size={22} />
+      <Icon source="arrow-right" color={colors.accent} size={22} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  banner: {
-    backgroundColor: colors.background,
-    padding: 20,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.border,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  icon: {
-    backgroundColor: colors.raised,
-    width: 46,
-    height: 46,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  copy: { flex: 1, gap: 5 },
-  label: { color: colors.gold, fontSize: 9, letterSpacing: 1.6, fontWeight: '700' },
-  title: { color: colors.text, fontSize: 19, fontWeight: '700', letterSpacing: -0.4 },
-  subtitle: { color: colors.muted, fontSize: 12, lineHeight: 18 },
-});
+const createStyles = (colors: PremiumColors) =>
+  StyleSheet.create({
+    banner: {
+      backgroundColor: colors.selected,
+      padding: 16,
+      borderRadius: 24,
+      borderWidth: 1,
+      borderColor: colors.border,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+    },
+    icon: { height: 68, width: 68 },
+    copy: { flex: 1, gap: 5 },
+    label: { color: colors.accent, fontSize: 10, letterSpacing: 1.4, fontWeight: '800' },
+    title: { color: colors.text, fontSize: 19, fontWeight: '900', letterSpacing: -0.4 },
+    subtitle: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  });

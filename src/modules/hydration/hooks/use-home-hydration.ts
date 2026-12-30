@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+
+import { showDialog } from '@shared/dialog/dialog-service';
 
 import {
   playDeleteConfirmationHaptic,
@@ -9,7 +10,11 @@ import {
 import { trackEventSafely } from '@platform/telemetry';
 import { useAppDispatch, useAppSelector } from '@state/store/hooks';
 import type { MeasurementUnit } from '@modules/settings';
-import { getMeasurementValue, ouncesToMilliliters } from '@modules/settings/utils/settings-options';
+import {
+  formatMeasurementAmount,
+  getMeasurementValue,
+  ouncesToMilliliters,
+} from '@modules/settings/utils/settings-options';
 
 import {
   editHydrationEntry,
@@ -221,6 +226,13 @@ export const useHomeHydration = (
     [measurementUnit],
   );
 
+  // Undo steps aside once it is no longer about what just happened.
+  useEffect(() => {
+    if (lastLoggedEntry === undefined) return;
+    const timer = setTimeout(() => setLastLoggedEntry(undefined), 12000);
+    return () => clearTimeout(timer);
+  }, [lastLoggedEntry]);
+
   const undoRecentLog = useCallback(async () => {
     if (lastLoggedEntry === undefined) {
       return;
@@ -238,31 +250,35 @@ export const useHomeHydration = (
 
   const confirmDeleteEntry = useCallback(
     (entry: HydrationEntry) => {
-      Alert.alert('Delete this entry?', `${entry.amount} ml will be removed from today.`, [
-        {
-          style: 'cancel',
-          text: 'Keep it',
-        },
-        {
-          onPress: async () => {
-            try {
-              await dispatch(removeHydrationEntry(entry.id)).unwrap();
-              await playDeleteConfirmationHaptic();
-              setSuccessMessage('Entry deleted.');
-
-              if (lastLoggedEntry?.id === entry.id) {
-                setLastLoggedEntry(undefined);
-              }
-            } catch {
-              await playErrorHaptic();
-            }
+      showDialog(
+        'Delete this entry?',
+        `${formatMeasurementAmount(entry.amount, measurementUnit)} will be removed from today.`,
+        [
+          {
+            style: 'cancel',
+            text: 'Keep it',
           },
-          style: 'destructive',
-          text: 'Delete',
-        },
-      ]);
+          {
+            onPress: async () => {
+              try {
+                await dispatch(removeHydrationEntry(entry.id)).unwrap();
+                await playDeleteConfirmationHaptic();
+                setSuccessMessage('Entry deleted.');
+
+                if (lastLoggedEntry?.id === entry.id) {
+                  setLastLoggedEntry(undefined);
+                }
+              } catch {
+                await playErrorHaptic();
+              }
+            },
+            style: 'destructive',
+            text: 'Delete',
+          },
+        ],
+      );
     },
-    [dispatch, lastLoggedEntry],
+    [dispatch, lastLoggedEntry, measurementUnit],
   );
 
   const parsedAmountInput = Number.parseFloat(amountInput);
@@ -286,7 +302,10 @@ export const useHomeHydration = (
     guidanceMessage,
     isRefreshing,
     isSaving: status === 'saving',
-    lastLoggedEntry,
+    // The drink may since have been removed from History, the widget or the watch.
+    lastLoggedEntry: summary.entries.some((entry) => entry.id === lastLoggedEntry?.id)
+      ? lastLoggedEntry
+      : undefined,
     lastLogFeedback,
     logAmount,
     openCustomAmount,

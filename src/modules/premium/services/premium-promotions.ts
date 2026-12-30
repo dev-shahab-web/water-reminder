@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
-import { Alert, Linking, Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
+import { showDialog } from '@shared/dialog/dialog-service';
 
 import { premiumConfig } from '@core/config/premium-config';
 import { logger } from '@core/logger';
@@ -136,7 +137,7 @@ export const openPremiumWebsite = async (source: 'paywall' | 'settings') => {
   try {
     await Linking.openURL(url.toString());
   } catch {
-    Alert.alert(
+    showDialog(
       'Link unavailable',
       'Please visit lumarcstudio.com/apps/water-reminder/ in your browser.',
     );

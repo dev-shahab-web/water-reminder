@@ -5,6 +5,8 @@ import { StyleSheet } from 'react-native';
 import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
+import { MochiHero } from '@modules/hydration/components/mochi-screen';
+import { useMochiMotion } from '@modules/hydration/components/mochi-river';
 import {
   DEFAULT_HYDRATION_GOAL_ML,
   clampHydrationGoal,
@@ -20,6 +22,7 @@ import { OnboardingPage, PrimaryButton, SecondaryButton, SectionHeader } from '@
 import type { AppTheme } from '@shared/theme';
 
 export default function ReminderPermissionScreen() {
+  const { motion } = useMochiMotion();
   const theme = useTheme<AppTheme>();
   const params = useLocalSearchParams<{ hydrationGoal?: string }>();
   const { complete, state } = useOnboardingState();
@@ -102,6 +105,7 @@ export default function ReminderPermissionScreen() {
       }
       currentStep={3}
       totalSteps={3}
+      hero={<MochiHero bleed={24} message="I can nudge you softly." motion={motion} />}
     >
       <SectionHeader
         eyebrow="Reminders"

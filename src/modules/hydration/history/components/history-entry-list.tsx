@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
-import { IconButton, SectionHeader } from '@shared/components';
+import { IconButton, MaterialCommunityIcon, SectionHeader } from '@shared/components';
 import { AnimatedCard } from '@shared/motion';
 import type { AppTheme } from '@shared/theme';
 import type { MeasurementUnit } from '@modules/settings';
@@ -27,6 +27,15 @@ const sourceLabels: Record<HydrationEntry['source'], string> = {
   wear_os: 'Watch',
 };
 
+const sourceIcons = {
+  custom: 'cup-water',
+  edit: 'pencil-outline',
+  health_connect: 'heart-pulse',
+  quick_add: 'water',
+  widget: 'view-dashboard-outline',
+  wear_os: 'watch-variant',
+} as const satisfies Record<HydrationEntry['source'], string>;
+
 export function HistoryEntryList({
   entries,
   measurementUnit,
@@ -49,6 +58,13 @@ export function HistoryEntryList({
               },
             ]}
           >
+            <View style={[styles.icon, { backgroundColor: theme.colors.primaryContainer }]}>
+              <MaterialCommunityIcon
+                color={theme.colors.primary}
+                name={sourceIcons[entry.source]}
+                size={22}
+              />
+            </View>
             <View style={styles.copy}>
               <Text
                 style={[
@@ -111,10 +127,23 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   copy: {
+    flexBasis: 120,
+    flexGrow: 1,
+    flexShrink: 1,
     gap: 3,
   },
+  icon: {
+    alignItems: 'center',
+    borderRadius: 16,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
   item: {
+    alignItems: 'center',
     borderWidth: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 12,
     padding: 14,
   },

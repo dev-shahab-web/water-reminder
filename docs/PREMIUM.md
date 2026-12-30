@@ -98,12 +98,12 @@ credentials to the mobile app.
 ## Premium features
 
 - Android widgets: enabled by verified Plus access, including background actions.
-- Themes: Ocean (free), Material Expressive, Jade, Dusk and Rose. Each paid theme
+- Themes: Mochi (free), Material Expressive, Jade, Dusk and Rose. Each paid theme
   coordinates full light/dark palettes, typography, surfaces, hydration visuals
   and in-app icons. Preview any theme in Theme studio, then explicitly apply it.
   Free users see an Unlock action that opens the paywall. The system/light/dark
   setting remains independent. Preferences are saved locally and retained if
-  membership expires, while the rendered app falls back to Ocean.
+  membership expires, while the rendered app falls back to Mochi.
 - Material Expressive uses Google's expressive color scheme, tonal surfaces,
   rounder shapes, Google Sans Flex and Material icons within our React Native
   components. It is not the native Android Material 3 Expressive component SDK.
@@ -114,9 +114,7 @@ credentials to the mobile app.
 - Android launcher icons: Original (free), Midnight, Jade, Rose, Dusk and Expressive. Aliases keep
   MainActivity enabled so notifications, deep links and widgets continue to work.
 - Wear OS: native companion and Data Layer integration are implemented in `wear/`
-  and `plugins/water-reminder-wear/`. See [WEAR_OS.md](WEAR_OS.md). The marketing
-  flag remains **coming soon** until paired physical-watch verification and the
-  Wear Play release are complete. Native phone verification supplies watch access;
+  and `plugins/water-reminder-wear/`. See [WEAR_OS.md](WEAR_OS.md). Native phone verification supplies watch access;
   the debug-only emulator fixture is never shipped in release builds.
 
 Widgets were previously free; this change moves existing widgets behind Plus.
@@ -156,7 +154,7 @@ permission, or a failed billing refresh cancels its schedules and visible Plus
 notifications. Billing changes made elsewhere are recognized on the next app
 refresh; a closed/offline app cannot immediately learn of a purchase on another
 device. Hydration schedules and actions are untouched. Notifications advertise
-only currently available widgets, icons and themes, never unfinished Wear OS.
+only currently available widgets, icons and themes.
 
 Notification taps support warm and cold starts and repeated daily deliveries.
 Paid users tapping a stale notification go to Plus settings. Website links in

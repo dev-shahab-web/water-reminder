@@ -1,13 +1,14 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect, router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import { AppScreen, IconButton, PrimaryButton, SecondaryButton } from '@shared/components';
+import { PrimaryButton, SecondaryButton } from '@shared/components';
 import { Text } from '@shared/components/themed-text';
 import { GlassSurface } from '@shared/components/glass-surface';
 import type { AppTheme } from '@shared/theme';
+import { MochiScreen } from '@modules/hydration/components/mochi-screen';
 import { usePremiumAccess } from '@modules/premium/hooks/use-premium-access';
-import { getWearStatus, requestWearSync, type WearStatus } from '@platform/wear/wear-native-module';
+import { getWearStatus, type WearStatus } from '@platform/wear/wear-native-module';
 import { refreshHydrationWidgets } from '@modules/widgets';
 
 export function WearSettingsScreen() {
@@ -19,25 +20,34 @@ export function WearSettingsScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      void getWearStatus().then((next) => {
-        if (active) setStatus(next);
-      });
+      setMessage('');
+      void getWearStatus()
+        .then((next) => {
+          if (active) setStatus(next);
+        })
+        .catch(() => {
+          if (active) setStatus({ available: false, connectedWatches: 0 });
+        });
       return () => {
         active = false;
       };
     }, []),
   );
-  const sync = async () => {
+  const sync = async (requestUpdate: boolean) => {
     setBusy(true);
     try {
-      await refreshHydrationWidgets('settings_changed');
-      await requestWearSync();
+      // Refresh already requests watch sync after writing the shared state.
+      if (requestUpdate) await refreshHydrationWidgets('settings_changed');
       const next = await getWearStatus();
       setStatus(next);
       setMessage(
-        next.connectedWatches > 0
-          ? 'Sync requested. Your watch will update shortly.'
-          : 'Open Water Reminder on your paired watch, then try again.',
+        !next.available
+          ? 'Check Google Play services and try again.'
+          : next.connectedWatches > 0
+            ? requestUpdate
+              ? 'Sync requested. Your watch will update shortly.'
+              : 'Your watch is connected.'
+            : 'Open Water Reminder on your paired watch, then try again.',
       );
     } catch {
       setMessage(
@@ -48,25 +58,11 @@ export function WearSettingsScreen() {
     }
   };
   return (
-    <AppScreen scrollable style={styles.screen}>
-      <View style={styles.header}>
-        <IconButton accessibilityLabel="Go back" icon="back" onPress={() => router.back()} />
-        <View style={{ flex: 1 }}>
-          <Text
-            accessibilityRole="header"
-            style={[
-              styles.title,
-              {
-                color: theme.colors.onSurface,
-                fontFamily: theme.app.typography.fontFamily.display,
-              },
-            ]}
-          >
-            On your wrist
-          </Text>
-          <Text style={{ color: theme.colors.onSurfaceVariant }}>Your day, a little closer.</Text>
-        </View>
-      </View>
+    <MochiScreen
+      message="I fit on your wrist, too!"
+      onBack={() => router.back()}
+      title="On your wrist"
+    >
       <GlassSurface style={styles.card}>
         <Text style={[styles.cardTitle, { color: theme.colors.primary }]}>
           Water Reminder for Wear OS
@@ -76,9 +72,11 @@ export function WearSettingsScreen() {
           amounts and theme follow your phone.
         </Text>
         <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.onSurfaceVariant }}>
-          {status?.connectedWatches
-            ? `Connected · ${status.watchName ?? 'Wear OS watch'}`
-            : 'Waiting for your watch'}
+          {status && !status.available
+            ? 'Watch connection unavailable'
+            : status?.connectedWatches
+              ? `Connected · ${status.watchName ?? 'Wear OS watch'}`
+              : 'Waiting for your watch'}
         </Text>
       </GlassSurface>
       <GlassSurface style={styles.card}>
@@ -106,7 +104,7 @@ export function WearSettingsScreen() {
           icon="sync"
           disabled={busy}
           onPress={() => {
-            void sync();
+            void sync(true);
           }}
         />
       ) : (
@@ -121,7 +119,7 @@ export function WearSettingsScreen() {
         accessibilityLabel="Check watch connection"
         disabled={busy}
         onPress={() => {
-          void sync();
+          void sync(false);
         }}
       />
       {!!message && (
@@ -129,13 +127,10 @@ export function WearSettingsScreen() {
           {message}
         </Text>
       )}
-    </AppScreen>
+    </MochiScreen>
   );
 }
 const styles = StyleSheet.create({
-  screen: { gap: 20, padding: 20 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  title: { fontSize: 28, fontWeight: '700' },
   card: { padding: 20, gap: 14 },
   cardTitle: { fontSize: 19, fontWeight: '700' },
 });

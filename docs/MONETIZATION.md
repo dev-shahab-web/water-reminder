@@ -4,7 +4,7 @@
 
 Water Reminder Plus now has monthly, yearly and one-time plans using direct Google
 Play Billing. Widgets, premium themes and Android launcher icons are premium;
-Wear OS is explicitly marked coming soon. Core hydration tracking and Health
+Plus includes the Wear OS companion. Core hydration tracking and Health
 Connect remain free. See [Premium setup](./PREMIUM.md) for the central config,
 localized pricing, Play Console setup, purchase validation and release checks.
 

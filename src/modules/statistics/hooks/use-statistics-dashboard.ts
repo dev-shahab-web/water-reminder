@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { StatisticsDashboardData } from '../types/statistics';
 import { getStatisticsDashboardData } from '../services/statistics-service';
@@ -26,10 +27,12 @@ export const useStatisticsDashboard = (goalAmount: number) => {
       const data = await getStatisticsDashboardData({ goalAmount });
 
       if (isMounted) {
-        setState({
-          data,
-          status: 'ready',
-        });
+        // Unchanged numbers are no reason to draw every chart again.
+        setState((current) =>
+          current.data && JSON.stringify(current.data) === JSON.stringify(data)
+            ? current
+            : { data, status: 'ready' },
+        );
       }
     };
 
@@ -46,6 +49,15 @@ export const useStatisticsDashboard = (goalAmount: number) => {
       isMounted = false;
     };
   }, [goalAmount, refreshSequence]);
+
+  // Drinks may have been added or edited while another tab was in front.
+  const visited = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (visited.current) setRefreshSequence((currentValue) => currentValue + 1);
+      visited.current = true;
+    }, []),
+  );
 
   const retry = useCallback(() => {
     setState({ status: 'loading' });
