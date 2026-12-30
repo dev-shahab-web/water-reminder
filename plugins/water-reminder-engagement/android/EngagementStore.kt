@@ -9,6 +9,8 @@ import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.*
+import __PACKAGE__.notifications.MochiMood
+import __PACKAGE__.notifications.MochiNotification
 import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
@@ -66,7 +68,11 @@ internal object EngagementStore {
       .setContentIntent(pending).setAutoCancel(true).setOnlyAlertOnce(true)
       .setCategory(if (id == UPDATE_NOTIFICATION) NotificationCompat.CATEGORY_STATUS else NotificationCompat.CATEGORY_REMINDER)
       .build()
-    return runCatching { NotificationManagerCompat.from(context).notify(id, notification); true }.getOrDefault(false)
+    // The plain notification stays ready in case Mochi's card cannot be drawn.
+    val dressed = runCatching {
+      MochiNotification.card(context, notification, title, body, if (id == UPDATE_NOTIFICATION) MochiMood.JOY else MochiMood.DAY)
+    }.getOrDefault(notification)
+    return runCatching { NotificationManagerCompat.from(context).notify(id, dressed); true }.getOrDefault(false)
   }
 
   @Synchronized

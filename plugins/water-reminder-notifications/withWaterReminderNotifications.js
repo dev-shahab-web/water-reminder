@@ -52,11 +52,24 @@ module.exports = function withWaterReminderNotifications(config) {
             );
         }
       };
+      // Files of the earlier design use colors that are gone, so a leftover copy stops the build.
+      for (const retired of [
+        'drawable/notification_glass_tile.xml',
+        'layout/water_reminder_notification.xml',
+      ])
+        fs.rmSync(path.join(main, 'res', retired), { force: true });
       copy(path.join(__dirname, 'android/res'), path.join(main, 'res'));
       copy(
         path.join(__dirname, 'android/java'),
         path.join(main, 'java', ...packageName.split('.'), 'notifications'),
       );
+      // The app shows the same pictures in its own notification preview.
+      const art = path.join(__dirname, '../../assets/mochi/notifications');
+      const pictures = path.join(main, 'res/drawable-nodpi');
+      fs.mkdirSync(pictures, { recursive: true });
+      for (const name of fs.readdirSync(art))
+        fs.copyFileSync(path.join(art, name), path.join(pictures, name));
+      // The home screen widget draws its glasses from these.
       const vessels = require('../../assets/illustrations/glass-vessels.json');
       for (const [kind, vessel] of Object.entries(vessels)) {
         const stroke = (d, color, width) =>

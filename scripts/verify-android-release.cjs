@@ -48,8 +48,13 @@ function verifyGeneratedSources(projectRoot = root) {
       throw new Error(`${name} must use the same SQLite engine as Expo.`);
     }
   }
-  for (const family of ['wear', 'premium']) {
-    const source = path.join(projectRoot, `plugins/water-reminder-${family}/android`);
+  for (const [family, folder] of [
+    ['wear', 'android'],
+    ['premium', 'android'],
+    ['engagement', 'android'],
+    ['notifications', 'android/java'],
+  ]) {
+    const source = path.join(projectRoot, `plugins/water-reminder-${family}`, folder);
     const target = path.join(
       projectRoot,
       'android/app/src/main/java',

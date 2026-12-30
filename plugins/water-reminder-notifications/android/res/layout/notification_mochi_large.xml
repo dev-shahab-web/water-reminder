@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expanded reminder before Android 16. The words come first, so large text can only push out pictures. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingTop="2dp" android:paddingBottom="4dp">
+    <TextView android:id="@+id/notification_title"
+        style="@android:style/TextAppearance.Material.Notification.Title"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="2" android:ellipsize="end" />
+    <TextView android:id="@+id/notification_message"
+        style="@android:style/TextAppearance.Material.Notification"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="2" android:ellipsize="end" />
+    <ImageView android:id="@+id/notification_scene"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:adjustViewBounds="true"
+        android:maxHeight="112dp" android:scaleType="fitStart" android:contentDescription="@null" />
+    <ImageView android:id="@+id/notification_progress"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:adjustViewBounds="true"
+        android:maxHeight="32dp" android:scaleType="fitStart" />
+</LinearLayout>

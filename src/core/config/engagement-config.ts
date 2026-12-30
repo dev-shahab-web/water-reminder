@@ -4,13 +4,13 @@ export const engagementConfig = {
   review: {
     firstReminderDays: 5,
     repeatDays: 7,
-    title: 'How is Water Reminder working for you?',
+    title: 'How are you and Mochi getting along?',
     body: 'Share an honest review on Google Play. Your feedback helps us improve.',
   },
   updates: {
     backgroundCheckHours: 12,
     promptSnoozeHours: 24,
-    title: 'A new Water Reminder update is ready',
-    body: 'Open the app to update securely with Google Play.',
+    title: 'Mochi has something new for you',
+    body: 'A new version is ready. Open the app to update with Google Play.',
   },
 } as const;

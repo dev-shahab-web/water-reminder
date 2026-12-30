@@ -131,6 +131,22 @@ Action foreground behavior:
 - Dismiss is registered with `opensAppToForeground: false`.
 - Expo still owns response delivery. If the app process is killed, non-foreground Snooze handling is not guaranteed without a native Android receiver. Water Reminder does not currently include a custom native action receiver.
 
+## Mochi Notification Appearance
+
+The look is native and applied at delivery, so reminders that were scheduled earlier get it too. `MochiNotification.kt` in `plugins/water-reminder-notifications` draws every Water Reminder notification on the phone:
+
+- Reminders on Android 16 and newer use the system `ProgressStyle`: Mochi moves along a river of four quarters towards a full mug, with today's amount in the text.
+- Reminders on Android 9 to 15 use `DecoratedCustomViewStyle`: a small river scene with the same progress bar, painted once at delivery.
+- The Plus tip, review request and update notice use `BigPictureStyle` with a river scene.
+
+Rules:
+
+- Today's amount is read on the device at delivery. It is never stored in the notification payload. If it cannot be read, the progress is left out instead of showing an old number.
+- Reminders are not Live Updates. Android reserves those for ongoing activities the user started.
+- Any drawing failure falls back to the standard notification. Appearance must never prevent delivery.
+- Mood follows the clock: day 06:00–16:59, dusk 17:00–19:59, otherwise night. `NotificationPreview` in the app uses the same hours and the same pictures from `assets/mochi/notifications`.
+- Collapsed content must fit 48dp. In the expanded layout the words come before the pictures.
+
 ## Metadata Contract
 
 Reminder notification data:

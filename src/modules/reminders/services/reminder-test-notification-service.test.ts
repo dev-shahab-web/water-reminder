@@ -70,12 +70,12 @@ describe('reminder test notification service', () => {
     expect(mockScheduleLocalNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         androidChannelId: HYDRATION_ACTIVE_CHANNEL_ID,
-        body: 'Time for a sip. Your 500 mL glass is ready.',
+        body: 'Time for a sip. Your 500 mL mug is ready.',
         categoryIdentifier: 'water_reminder.hydration_reminder.v1',
         date: new Date('2026-07-21T10:00:02.000Z'),
         identifier: TEST_REMINDER_NOTIFICATION_ID,
         sound: 'default',
-        title: 'Time to hydrate',
+        title: 'Sip time with Mochi',
         vibrate: [0, 240, 160, 240],
       }),
     );

@@ -17,6 +17,7 @@ export type ReminderNotificationActionIdentifier = (typeof reminderActionIdentif
 export type ReminderNotificationData = {
   amountMl?: number;
   amountLabel?: string;
+  message?: string;
   presentationVersion?: 1;
   snoozeMinutes?: number;
   snoozeEnabled?: boolean;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mochi's head for the status bar. Android tints it, so the face is cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M12 4.2 C16.6 4.2 20.4 7.6 20.8 12 C21.2 16.8 17.2 20 12 20 C6.8 20 2.8 16.8 3.2 12 C3.6 7.6 7.4 4.2 12 4.2Z M7.1 11.6 a1.35 1.55 0 1 0 2.7 0 a1.35 1.55 0 1 0 -2.7 0Z M14.2 11.6 a1.35 1.55 0 1 0 2.7 0 a1.35 1.55 0 1 0 -2.7 0Z M10.3 14 Q12 13.3 13.7 14 Q13.3 15.5 12.5 15.7 Q12.9 16.9 14.6 16.5 L14.9 17.5 Q13 18.1 12 16.9 Q11 18.1 9.1 17.5 L9.4 16.5 Q11.1 16.9 11.5 15.7 Q10.7 15.5 10.3 14Z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M1.4 9 a2.5 2.5 0 0 1 4.3 -1.7 Q4 9 3.3 11.3 A2.5 2.5 0 0 1 1.4 9Z M22.6 9 a2.5 2.5 0 0 0 -4.3 -1.7 Q20 9 20.7 11.3 A2.5 2.5 0 0 0 22.6 9Z" />
+</vector>

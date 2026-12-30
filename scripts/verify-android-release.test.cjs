@@ -86,3 +86,58 @@ test('does not confuse Expo default busy timeout with the widget adapter', () =>
     /stale artifact/,
   );
 });
+
+test('a clean project gets every notification resource that any plugin uses', async () => {
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'notification-art-'));
+  const plugins = path.join(path.dirname(require.resolve('../package.json')), 'plugins');
+  try {
+    const config =
+      require('../plugins/water-reminder-notifications/withWaterReminderNotifications')({
+        android: { package: 'com.example.water' },
+        name: 'Water',
+        slug: 'water',
+      });
+    await config.mods.android.dangerous({
+      ...config,
+      modRequest: {
+        modName: 'dangerous',
+        nextMod: async (mod) => mod,
+        platform: 'android',
+        platformProjectRoot: project,
+        projectRoot: project,
+      },
+      modResults: {},
+    });
+
+    const res = path.join(project, 'app/src/main/res');
+    const available = new Set();
+    for (const folder of fs.readdirSync(res))
+      for (const file of fs.readdirSync(path.join(res, folder))) {
+        if (!folder.startsWith('values')) available.add(file.split('.')[0]);
+        else
+          for (const [, name] of fs
+            .readFileSync(path.join(res, folder, file), 'utf8')
+            .matchAll(/name="(\w+)"/g))
+            available.add(name);
+      }
+
+    const used = new Set();
+    for (const file of fs.readdirSync(plugins, { recursive: true }))
+      if (/\.(kt|xml)$/.test(file))
+        for (const [, name] of fs
+          .readFileSync(path.join(plugins, file), 'utf8')
+          .matchAll(
+            /(?:R\.(?:drawable|layout|color)\.|@(?:drawable|layout|color)\/)(notification_\w+)/g,
+          ))
+          used.add(name);
+
+    // The home screen widget shares the glasses.
+    assert.ok(used.has('notification_glass_mug') && used.has('notification_mochi'));
+    assert.deepEqual(
+      [...used].filter((name) => !available.has(name)),
+      [],
+    );
+  } finally {
+    fs.rmSync(project, { force: true, recursive: true });
+  }
+});
