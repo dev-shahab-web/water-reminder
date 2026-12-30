@@ -1,7 +1,9 @@
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
+import { EnamelMug } from '@shared/components/enamel-mug';
 import { PrimaryButton } from '@shared/components/primary-button';
 import type { AppTheme } from '@shared/theme';
 
@@ -102,20 +104,6 @@ function EmptyGlyph({ variant }: { variant: NonNullable<EmptyStateProps['variant
     );
   }
 
-  if (variant === 'history') {
-    return (
-      <View
-        style={[
-          styles.calendarGlyph,
-          {
-            borderColor: theme.app.colors.hydrationProgress,
-            borderRadius: theme.app.radius.sm,
-          },
-        ]}
-      />
-    );
-  }
-
   if (variant === 'reminder') {
     return (
       <View
@@ -130,29 +118,12 @@ function EmptyGlyph({ variant }: { variant: NonNullable<EmptyStateProps['variant
     );
   }
 
-  return (
-    <View
-      style={[
-        styles.dropGlyph,
-        {
-          backgroundColor: theme.app.colors.hydrationProgress,
-          borderBottomLeftRadius: 24,
-          borderBottomRightRadius: 24,
-          borderTopLeftRadius: 24,
-        },
-      ]}
-    />
-  );
+  return <EnamelMug size={52} />;
 }
 
 const styles = StyleSheet.create({
   action: {
     alignSelf: 'stretch',
-  },
-  calendarGlyph: {
-    borderWidth: 3,
-    height: 38,
-    width: 34,
   },
   card: {
     alignItems: 'center',
@@ -167,11 +138,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     flexDirection: 'row',
     gap: 5,
-  },
-  dropGlyph: {
-    height: 42,
-    transform: [{ rotate: '45deg' }],
-    width: 30,
   },
   illustration: {
     alignItems: 'center',

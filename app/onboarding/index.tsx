@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
+import { MochiHero } from '@modules/hydration/components/mochi-screen';
+import { useMochiMotion } from '@modules/hydration/components/mochi-river';
 import { DEFAULT_HYDRATION_GOAL_ML, useOnboardingState } from '@modules/onboarding';
 import {
   disableReminders,
   loadReminderPreferences,
 } from '@modules/reminders/services/reminder-engine';
 import {
-  BrandMark,
   ChoiceCard,
   OnboardingPage,
   PrimaryButton,
@@ -34,6 +36,7 @@ const benefits = [
 ] as const;
 
 export default function OnboardingWelcomeScreen() {
+  const { motion } = useMochiMotion();
   const theme = useTheme<AppTheme>();
   const { complete, state } = useOnboardingState();
 
@@ -74,9 +77,16 @@ export default function OnboardingWelcomeScreen() {
       }
       currentStep={1}
       totalSteps={3}
+      hero={
+        <MochiHero
+          bleed={24}
+          message="Hi, I’m Mochi! Let’s sip together."
+          motion={motion}
+          size="regular"
+        />
+      }
     >
       <View style={styles.hero}>
-        <BrandMark size={136} />
         <SectionHeader
           eyebrow="Welcome"
           subtitle="Track water quickly and get gentle reminders when you want them."

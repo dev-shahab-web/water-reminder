@@ -17,6 +17,16 @@ export const defaultOnboardingState: OnboardingState = {
   reminderPreference: DEFAULT_REMINDER_PREFERENCE,
 };
 
+const listeners = new Set<() => void>();
+/** Screens stay mounted behind each other, so a new goal has to reach all of them. */
+export const subscribeToOnboarding = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+const announce = () => listeners.forEach((listener) => listener());
+
 const isReminderPreference = (value: string | undefined): value is ReminderPreference => {
   return value === 'manual' || value === 'enabled' || value === 'denied';
 };
@@ -54,6 +64,7 @@ export const completeOnboarding = ({
   storage.set(onboardingStorageKeys.hydrationGoal, nextState.hydrationGoal);
   storage.set(onboardingStorageKeys.reminderPreference, nextState.reminderPreference);
   storage.set(onboardingStorageKeys.onboardingCompleted, nextState.onboardingCompleted);
+  announce();
 
   return nextState;
 };
@@ -67,6 +78,7 @@ export const setHydrationGoal = (hydrationGoal: number): OnboardingState => {
   };
 
   storage.set(onboardingStorageKeys.hydrationGoal, nextState.hydrationGoal);
+  announce();
 
   return nextState;
 };

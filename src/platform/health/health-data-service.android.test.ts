@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { healthDataService } from './health-data-service.android';
 
+const mockChanges = jest.fn<(...args: unknown[]) => Promise<unknown>>();
 const mockReadRecords = jest.fn<
   (...args: unknown[]) => Promise<{
     records: unknown[];
@@ -13,6 +14,7 @@ const mockDeleteRecords = jest.fn<(...args: unknown[]) => Promise<void>>();
 
 jest.mock('react-native-health-connect', () => ({
   SdkAvailabilityStatus: { SDK_AVAILABLE: 3 },
+  getChanges: (...args: unknown[]) => mockChanges(...args),
   getSdkStatus: async () => 3,
   initialize: () => mockInitialize(),
   readRecords: (...args: unknown[]) => mockReadRecords(...args),
@@ -31,6 +33,49 @@ describe('Android hydration data correctness', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockInitialize.mockResolvedValue(true);
+  });
+
+  it('folds paged edits and deletions by remote UUID', async () => {
+    mockChanges
+      .mockResolvedValueOnce({
+        upsertionChanges: [
+          { record: hydrationRecord('a', 250) },
+          { record: hydrationRecord('b', 200) },
+        ],
+        deletionChanges: [],
+        hasMore: true,
+        nextChangesToken: 'page2',
+      })
+      .mockResolvedValueOnce({
+        upsertionChanges: [{ record: hydrationRecord('b', 263) }],
+        deletionChanges: [{ recordId: 'a' }],
+        hasMore: false,
+        nextChangesToken: 'done',
+      });
+    const result = await healthDataService.readHydrationChanges?.('previous');
+    expect(mockChanges).toHaveBeenLastCalledWith({
+      recordTypes: ['Hydration'],
+      changesToken: 'page2',
+    });
+    expect(result).toEqual({
+      needsSnapshot: false,
+      token: 'done',
+      deletedIds: ['a'],
+      records: [expect.objectContaining({ amountMl: 263, healthConnectRecordId: 'b' })],
+    });
+  });
+
+  it('requests a fresh snapshot after cursor expiry', async () => {
+    mockChanges.mockResolvedValueOnce({ changesTokenExpired: true }).mockResolvedValueOnce({
+      upsertionChanges: [],
+      deletionChanges: [],
+      hasMore: false,
+      nextChangesToken: 'fresh',
+    });
+    expect(await healthDataService.readHydrationChanges?.('expired')).toMatchObject({
+      needsSnapshot: true,
+      token: 'fresh',
+    });
   });
 
   it('removes hydration by both remote and stable client identities', async () => {

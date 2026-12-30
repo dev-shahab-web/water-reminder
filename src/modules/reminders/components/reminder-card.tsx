@@ -2,13 +2,13 @@ import { memo, type ReactNode, useCallback, useState } from 'react';
 import {
   Platform,
   StyleSheet,
-  Switch,
-  Text,
   View,
   type LayoutChangeEvent,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { AppSwitch } from '@shared/components/app-switch';
+import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
 import {
@@ -346,7 +346,7 @@ function PreferenceSwitch({
           {subtitle}
         </Text>
       </View>
-      <Switch accessibilityLabel={label} onValueChange={onChange} value={value} />
+      <AppSwitch accessibilityLabel={label} onValueChange={onChange} value={value} />
     </View>
   );
 }

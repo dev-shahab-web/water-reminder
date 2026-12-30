@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
 import { AnimatedCard } from '@shared/motion';
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   metric: {
-    flexBasis: 130,
+    flexBasis: 88,
     flexGrow: 1,
     gap: 4,
   },

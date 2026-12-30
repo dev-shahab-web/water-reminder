@@ -1,18 +1,12 @@
-import { router } from 'expo-router';
+import { MochiNavigation } from '@modules/hydration/components/mochi-navigation';
+import { MochiScreen } from '@modules/hydration/components/mochi-screen';
 import { StyleSheet, View } from 'react-native';
 
 import { useOnboardingState } from '@modules/onboarding';
 import { useSettingsSnapshot } from '@modules/settings';
 import type { MeasurementUnit } from '@modules/settings';
 import { formatMeasurementAmount } from '@modules/settings/utils/settings-options';
-import {
-  AppScreen,
-  GlassSurface,
-  IconButton,
-  PrimaryButton,
-  SecondaryButton,
-  SectionHeader,
-} from '@shared/components';
+import { GlassSurface, PrimaryButton, SectionHeader } from '@shared/components';
 import { SkeletonCard } from '@shared/motion';
 
 import { InsightList } from '../components/insight-list';
@@ -28,44 +22,48 @@ export function StatisticsScreen() {
   const settings = useSettingsSnapshot();
   const statistics = useStatisticsDashboard(state.hydrationGoal);
 
-  if (statistics.status === 'loading') {
-    return (
-      <AppScreen style={styles.stateScreen}>
-        <SkeletonCard rows={2} />
-        <SkeletonCard rows={4} />
-      </AppScreen>
-    );
-  }
+  const data = statistics.data;
+  const failed = statistics.status === 'error';
+  const goalReached = data !== undefined && data.today.totalAmount >= state.hydrationGoal;
 
-  if (statistics.status === 'error') {
-    return (
-      <AppScreen style={styles.stateScreen}>
-        <SectionHeader
-          subtitle="Your hydration logs should remain safely on this device."
-          title={statistics.errorMessage ?? "We couldn't load statistics."}
-        />
-        <PrimaryButton label="Retry" onPress={statistics.retry} />
-        <IconButton
-          accessibilityLabel="Go back"
-          icon="back"
-          onPress={() => {
-            router.back();
-          }}
-        />
-      </AppScreen>
-    );
-  }
-
-  if (statistics.data === undefined) {
-    return null;
-  }
-
+  // One screen for every state, so Mochi and the river are only built once.
   return (
-    <StatisticsDashboard
-      data={statistics.data}
-      goalAmount={state.hydrationGoal}
-      measurementUnit={settings.measurementUnit}
-    />
+    <MochiScreen
+      footer={<MochiNavigation active="Insights" />}
+      message={
+        failed
+          ? 'Let’s try that again.'
+          : data === undefined
+            ? 'Let me look…'
+            : goalReached
+              ? 'We did it today!'
+              : 'Look how far we’ve come.'
+      }
+      pose={failed ? 'comfort' : goalReached ? 'joy' : 'hello'}
+      size="regular"
+      title="Insights"
+    >
+      {failed ? (
+        <>
+          <SectionHeader
+            subtitle="Your hydration logs should remain safely on this device."
+            title={statistics.errorMessage ?? "We couldn't load statistics."}
+          />
+          <PrimaryButton label="Retry" onPress={statistics.retry} />
+        </>
+      ) : data === undefined ? (
+        <>
+          <SkeletonCard rows={2} />
+          <SkeletonCard rows={4} />
+        </>
+      ) : (
+        <StatisticsDashboard
+          data={data}
+          goalAmount={state.hydrationGoal}
+          measurementUnit={settings.measurementUnit}
+        />
+      )}
+    </MochiScreen>
   );
 }
 
@@ -79,38 +77,7 @@ function StatisticsDashboard({
   measurementUnit: MeasurementUnit;
 }) {
   return (
-    <AppScreen scrollable style={styles.screen}>
-      <View style={styles.header}>
-        <IconButton
-          accessibilityLabel="Go back"
-          icon="back"
-          onPress={() => {
-            router.back();
-          }}
-          style={styles.backButton}
-        />
-        <SectionHeader
-          subtitle="Simple local insights from your hydration history."
-          title="Statistics"
-        />
-        <View style={styles.navigation}>
-          <SecondaryButton
-            label="Home"
-            onPress={() => {
-              router.push('/');
-            }}
-            style={styles.navButton}
-          />
-          <SecondaryButton
-            label="History"
-            onPress={() => {
-              router.push('/history' as never);
-            }}
-            style={styles.navButton}
-          />
-        </View>
-      </View>
-
+    <>
       <Section title="Today's summary">
         <View style={styles.cardGrid}>
           <StatCard
@@ -176,7 +143,7 @@ function StatisticsDashboard({
         </View>
         <InsightList insights={data.insights} />
       </Section>
-    </AppScreen>
+    </>
   );
 }
 
@@ -207,34 +174,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 10,
   },
-  header: {
-    gap: 14,
-  },
-  backButton: {
-    alignSelf: 'flex-start',
-  },
-  navButton: {
-    flexBasis: 110,
-    flexGrow: 1,
-    minHeight: 44,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  navigation: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  screen: {
-    alignSelf: 'center',
-    maxWidth: 720,
-    width: '100%',
-  },
   section: {
     gap: 14,
-  },
-  stateScreen: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

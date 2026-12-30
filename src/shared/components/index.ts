@@ -1,6 +1,8 @@
 export { AppScreen } from './app-screen';
+export { AppSwitch } from './app-switch';
 export { BrandMark } from './brand-mark';
 export { ChoiceCard } from './choice-card';
+export { EnamelMug } from './enamel-mug';
 export { GoalCard } from './goal-card';
 export { GlassSurface, GlassPressable } from './glass-surface';
 export { IconButton } from './icon-button';

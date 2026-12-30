@@ -1,23 +1,31 @@
-import { type ReactElement, type ReactNode } from 'react';
+import { useContext, useState, type ReactElement, type ReactNode } from 'react';
 import {
+  KeyboardAvoidingView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   ScrollView,
+  type ScrollViewProps,
   type RefreshControlProps,
   StyleSheet,
   type StyleProp,
-  Text,
   View,
   type ViewStyle,
 } from 'react-native';
+import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AppTheme } from '@shared/theme';
 import { GlassScene } from './glass-surface';
 
 type AppScreenProps = {
+  /** Lets the first child paint behind the status bar. It must add the top inset itself. */
+  bleedTop?: boolean;
   children: ReactNode;
   error?: ReactNode;
+  footer?: ReactNode;
   loading?: ReactNode;
+  onScroll?: ScrollViewProps['onScroll'];
   refreshControl?: ReactElement<RefreshControlProps>;
   scrollable?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -26,9 +34,12 @@ type AppScreenProps = {
 };
 
 export function AppScreen({
+  bleedTop = false,
   children,
   error,
+  footer,
   loading,
+  onScroll,
   refreshControl,
   scrollable = false,
   style,
@@ -37,6 +48,12 @@ export function AppScreen({
 }: AppScreenProps) {
   const theme = useTheme<AppTheme>();
   const content = error ?? loading ?? children;
+  const insets = useContext(SafeAreaInsetsContext);
+  const [scrolled, setScrolled] = useState(false);
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (bleedTop) setScrolled(event.nativeEvent.contentOffset.y > 24);
+    onScroll?.(event);
+  };
 
   const header =
     title === undefined ? null : (
@@ -82,36 +99,53 @@ export function AppScreen({
       ]}
     >
       <GlassScene>
-        <SafeAreaView style={styles.safeArea}>
-          {scrollable ? (
-            <ScrollView
-              contentContainerStyle={[
-                styles.scrollContent,
-                {
-                  padding: theme.app.spacing[6],
-                },
-                style,
-              ]}
-              keyboardDismissMode="on-drag"
-              keyboardShouldPersistTaps="handled"
-              refreshControl={refreshControl}
-            >
-              {header}
-              {content}
-            </ScrollView>
-          ) : (
+        <SafeAreaView
+          edges={bleedTop ? ['left', 'right', 'bottom'] : undefined}
+          style={styles.safeArea}
+        >
+          <KeyboardAvoidingView behavior="padding" enabled={scrollable} style={styles.safeArea}>
+            {scrollable ? (
+              <ScrollView
+                contentContainerStyle={[
+                  styles.scrollContent,
+                  {
+                    padding: theme.app.spacing[6],
+                  },
+                  style,
+                ]}
+                keyboardDismissMode="on-drag"
+                keyboardShouldPersistTaps="handled"
+                onScroll={onScroll || bleedTop ? handleScroll : undefined}
+                scrollEventThrottle={onScroll || bleedTop ? 64 : undefined}
+                refreshControl={refreshControl}
+              >
+                {header}
+                {content}
+              </ScrollView>
+            ) : (
+              <View
+                style={[
+                  styles.staticContent,
+                  {
+                    padding: theme.app.spacing[6],
+                  },
+                  style,
+                ]}
+              >
+                {header}
+                {content}
+              </View>
+            )}
+            {footer}
+          </KeyboardAvoidingView>
+          {bleedTop && scrolled && (
             <View
+              pointerEvents="none"
               style={[
-                styles.staticContent,
-                {
-                  padding: theme.app.spacing[6],
-                },
-                style,
+                styles.statusBar,
+                { backgroundColor: theme.app.colors.surfaceBase, height: insets?.top ?? 0 },
               ]}
-            >
-              {header}
-              {content}
-            </View>
+            />
           )}
         </SafeAreaView>
       </GlassScene>
@@ -133,6 +167,12 @@ const styles = StyleSheet.create({
   staticContent: {
     flex: 1,
     gap: 24,
+  },
+  statusBar: {
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
   },
   subtitle: {
     maxWidth: 520,

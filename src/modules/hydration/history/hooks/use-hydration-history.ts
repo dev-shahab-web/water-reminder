@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { showDialog } from '@shared/dialog/dialog-service';
 
 import { playDeleteConfirmationHaptic, playErrorHaptic } from '@platform/haptics';
-import { useAppDispatch } from '@state/store/hooks';
+import { useAppDispatch, useAppSelector } from '@state/store/hooks';
 import type { MeasurementUnit } from '@modules/settings';
 import {
   formatMeasurementAmount,
@@ -16,12 +18,7 @@ import {
 } from '../../repository/hydration-repository';
 import { editHydrationEntry, removeHydrationEntry } from '../../state/hydration-slice';
 import type { HydrationEntry } from '../../types';
-import {
-  addLocalDays,
-  getDateFromLocalDateKey,
-  getLocalDateKey,
-  isFutureDay,
-} from '../../utils/date';
+import { getDateFromLocalDateKey, getLocalDateKey, isFutureDay } from '../../utils/date';
 import { calculateHydrationSummary } from '../../utils/summary';
 
 const maxSingleEntryAmount = 5000;
@@ -40,6 +37,8 @@ export const useHydrationHistory = (
   initialDateKey?: string,
 ) => {
   const dispatch = useAppDispatch();
+  // Widget, watch and Health Connect updates also invalidate the open day.
+  const latestEntries = useAppSelector((state) => state.hydration.entries);
   const [selectedDate, setSelectedDate] = useState(() =>
     getDateFromLocalDateKey(initialDateKey ?? getLocalDateKey()),
   );
@@ -49,67 +48,72 @@ export const useHydrationHistory = (
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const [editState, setEditState] = useState<EditState | undefined>();
   const [amountError, setAmountError] = useState<string | undefined>();
-  const [refreshSequence, setRefreshSequence] = useState(0);
 
   const selectedDateKey = getLocalDateKey(selectedDate);
 
-  useEffect(() => {
-    let isMounted = true;
-
-    const load = async () => {
+  const request = useRef(0);
+  const load = useCallback(async (date: Date) => {
+    request.current += 1;
+    const id = request.current;
+    try {
       const [nextEntries, anyEntries] = await Promise.all([
-        getHydrationEntriesForDate(selectedDate),
+        getHydrationEntriesForDate(date),
         hasAnyHydrationEntries(),
       ]);
+      if (id !== request.current) return;
+      // The same drinks again are no reason to draw the list again.
+      setEntries((current) =>
+        JSON.stringify(current) === JSON.stringify(nextEntries) ? current : nextEntries,
+      );
+      setHasAnyEntries(anyEntries);
+      setErrorMessage(undefined);
+      setStatus('ready');
+    } catch {
+      if (id !== request.current) return;
+      setStatus('error');
+      setErrorMessage("We couldn't load this day.");
+    }
+  }, []);
 
-      if (isMounted) {
-        setEntries(nextEntries);
-        setHasAnyEntries(anyEntries);
-        setErrorMessage(undefined);
-        setStatus('ready');
-      }
-    };
-
-    load().catch(() => {
-      if (isMounted) {
-        setStatus('error');
-        setErrorMessage("We couldn't load this day.");
-      }
-    });
-
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- State is set once the rows are read.
+    void load(selectedDate);
     return () => {
-      isMounted = false;
+      // Nothing that is still on its way may arrive after this.
+      request.current += 1;
     };
-  }, [refreshSequence, selectedDate]);
+  }, [latestEntries, load, selectedDate]);
+
+  // The screen stays open behind the other tabs. Coming back rereads the day quietly, and
+  // starts at today again once a new day has begun.
+  const seenOn = useRef<string>(undefined);
+  const shownDate = useRef(selectedDate);
+  useEffect(() => {
+    shownDate.current = selectedDate;
+  }, [selectedDate]);
+  useFocusEffect(
+    useCallback(() => {
+      const today = getLocalDateKey();
+      if (seenOn.current !== undefined && seenOn.current !== today) setSelectedDate(new Date());
+      else if (seenOn.current !== undefined) void load(shownDate.current);
+      seenOn.current = today;
+    }, [load]),
+  );
 
   const loadSelectedDate = useCallback(() => {
     setStatus('loading');
     setErrorMessage(undefined);
-    setRefreshSequence((currentValue) => currentValue + 1);
-  }, []);
+    void load(selectedDate);
+  }, [load, selectedDate]);
 
   const summary = useMemo(
     () => calculateHydrationSummary(entries, goalAmount),
     [entries, goalAmount],
   );
 
-  const goToPreviousDay = useCallback(() => {
+  const goToDate = useCallback((date: Date) => {
     setStatus('loading');
-    setSelectedDate((currentDate) => addLocalDays(currentDate, -1));
-  }, []);
-
-  const goToNextDay = useCallback(() => {
-    setStatus('loading');
-    setSelectedDate((currentDate) => {
-      const nextDate = addLocalDays(currentDate, 1);
-
-      return isFutureDay(nextDate) ? currentDate : nextDate;
-    });
-  }, []);
-
-  const goToToday = useCallback(() => {
-    setStatus('loading');
-    setSelectedDate(new Date());
+    setSelectedDate(isFutureDay(date) ? new Date() : date);
   }, []);
 
   const openEditEntry = useCallback(
@@ -190,9 +194,12 @@ export const useHydrationHistory = (
 
   const confirmDeleteEntry = useCallback(
     (entry: HydrationEntry) => {
-      Alert.alert(
+      showDialog(
         'Delete this entry?',
-        `${formatMeasurementAmount(entry.amount, measurementUnit)} will be removed from this day.`,
+        entry.healthConnectDataOrigin &&
+          entry.healthConnectDataOrigin !== 'com.shahab.waterreminder'
+          ? 'This removes the drink from Water Reminder only. The original stays in Health Connect.'
+          : `${formatMeasurementAmount(entry.amount, measurementUnit)} will be removed from this day.`,
         [
           {
             style: 'cancel',
@@ -222,10 +229,13 @@ export const useHydrationHistory = (
     measurementUnit === 'oz'
       ? ouncesToMilliliters(Number.parseFloat(editState?.value ?? '0'))
       : Number.parseFloat(editState?.value ?? '0');
+  const externalOrigin = editState?.entry.healthConnectDataOrigin;
   const guidanceMessage =
     editAmountMl > largeEntryAmount
       ? 'That looks high for one drink. Save it only if it is right.'
-      : undefined;
+      : externalOrigin && externalOrigin !== 'com.shahab.waterreminder'
+        ? 'This edit changes your Water Reminder copy only.'
+        : undefined;
 
   return {
     amountError,
@@ -237,11 +247,8 @@ export const useHydrationHistory = (
     entries,
     errorMessage,
     guidanceMessage,
-    goToNextDay,
-    goToPreviousDay,
-    goToToday,
+    goToDate,
     hasAnyEntries,
-    isFutureNextDay: isFutureDay(addLocalDays(selectedDate, 1)),
     loadSelectedDate,
     openEditEntry,
     saveEditEntry,

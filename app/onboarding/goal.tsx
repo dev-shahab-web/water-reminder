@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { MochiHero } from '@modules/hydration/components/mochi-screen';
+import { useMochiMotion } from '@modules/hydration/components/mochi-river';
 import {
   DEFAULT_HYDRATION_GOAL_ML,
   HYDRATION_GOAL_STEP_ML,
@@ -20,6 +22,7 @@ import {
 } from '@shared/components';
 
 export default function GoalSetupScreen() {
+  const { motion } = useMochiMotion();
   const { state } = useOnboardingState();
   const [goalAmountMl, setGoalAmountMl] = useState(DEFAULT_HYDRATION_GOAL_ML);
 
@@ -51,6 +54,7 @@ export default function GoalSetupScreen() {
       }
       currentStep={2}
       totalSteps={3}
+      hero={<MochiHero bleed={24} message="Pick what feels good." motion={motion} />}
     >
       <SectionHeader
         eyebrow="Daily goal"

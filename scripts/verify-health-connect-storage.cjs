@@ -94,7 +94,20 @@ async function main() {
     healthConnectRecordId: 'external-remote',
     healthConnectDataOrigin: 'other.app',
   });
+  await repository.updateImportedHydration('external-remote', 263, timestamp, timestamp);
+  assert.equal((await repository.getAllHydrationEntries())[0].amount, 263);
+  assert.equal((await repository.getHealthConnectWritableEntries()).length, 0);
+  await repository.removeImportedHydration('external-remote');
+  assert.equal((await repository.getAllHydrationEntries()).length, 0);
+
+  await repository.addHydrationEntry({ id: 'wear_1', source: 'wear_os', amount: 250, timestamp });
+  assert.equal((await repository.getHealthConnectWritableEntries())[0].id, 'wear_1');
   await repository.deleteAllHydrationEntries();
+  assert.equal(
+    (await repository.getHealthConnectDeletions()).find((row) => row.entryId === 'wear_1')
+      .deleteRemote,
+    1,
+  );
   assert.equal(
     (await repository.getHealthConnectDeletions()).find((row) => row.entryId === 'external')
       .deleteRemote,

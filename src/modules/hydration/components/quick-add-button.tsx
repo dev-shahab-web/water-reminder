@@ -1,5 +1,6 @@
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
 import type { MeasurementUnit } from '@modules/settings';
@@ -7,11 +8,11 @@ import {
   getMeasurementUnitLabel,
   getMeasurementValue,
 } from '@modules/settings/utils/settings-options';
-import { MaterialCommunityIcon } from '@shared/components';
+import { EnamelMug, MaterialCommunityIcon } from '@shared/components';
+import { getMugShape, getMugWidth } from '@shared/components/mug-shape';
 import { AnimatedPressableScale } from '@shared/motion';
 import type { AppTheme } from '@shared/theme';
 import { alternateGlassCapacity } from '../utils/glass-options';
-import { GlassIllustration } from './glass-illustration';
 
 export type QuickAddCardVariant = { amountMl: number; type: 'preset' } | { type: 'add' };
 
@@ -28,6 +29,7 @@ export const QuickAddButton = memo(function QuickAddButton({
   onPress,
   variant,
 }: QuickAddButtonProps) {
+  const { width } = useWindowDimensions();
   const theme = useTheme<AppTheme>();
   const isAddCard = variant.type === 'add';
   const amountLabel =
@@ -50,7 +52,10 @@ export const QuickAddButton = memo(function QuickAddButton({
       style={({ pressed }) => [
         styles.button,
         {
+          minWidth: Math.max(90, (Math.min(width, 560) - 56) / 3),
           borderRadius: theme.app.radius.md,
+          borderBottomWidth: 3,
+          borderColor: theme.app.colors.borderSubtle,
 
           opacity: disabled ? 0.48 : pressed ? 0.76 : 1,
         },
@@ -58,7 +63,12 @@ export const QuickAddButton = memo(function QuickAddButton({
     >
       <View style={styles.content}>
         {variant.type === 'preset' ? (
-          <GlassIllustration amountMl={variant.amountMl} compact />
+          <View style={styles.mug}>
+            <EnamelMug
+              amountMl={variant.amountMl}
+              size={getMugWidth(getMugShape(variant.amountMl)) * 0.62}
+            />
+          </View>
         ) : (
           <MaterialCommunityIcon color={theme.app.colors.hydrationProgress} name="plus" size={26} />
         )}
@@ -69,24 +79,12 @@ export const QuickAddButton = memo(function QuickAddButton({
                 styles.amount,
                 {
                   color: theme.app.colors.textPrimary,
-                  fontSize: theme.app.typography.fontSize.subtitle,
+                  fontSize: 16,
                   lineHeight: theme.app.typography.lineHeight.subtitle,
                 },
               ]}
             >
-              {amountLabel}
-            </Text>
-            <Text
-              style={[
-                styles.unit,
-                {
-                  color: theme.app.colors.textSecondary,
-                  fontSize: theme.app.typography.fontSize.caption,
-                  lineHeight: theme.app.typography.lineHeight.caption,
-                },
-              ]}
-            >
-              {unitLabel}
+              +{amountLabel} {unitLabel}
             </Text>
             <Text
               style={{
@@ -117,6 +115,7 @@ export const QuickAddButton = memo(function QuickAddButton({
 });
 
 const styles = StyleSheet.create({
+  mug: { height: 58, justifyContent: 'flex-end' },
   amount: {
     fontWeight: '800',
   },
@@ -127,18 +126,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     justifyContent: 'center',
-    minHeight: 174,
+    minHeight: 122,
     flexShrink: 0,
-    paddingHorizontal: 12,
-    paddingVertical: 14,
-    minWidth: 106,
+    paddingHorizontal: 7,
+    paddingVertical: 9,
   },
   content: {
     alignItems: 'center',
     gap: 2,
-  },
-  unit: {
-    fontWeight: '700',
-    textTransform: 'uppercase',
   },
 });
