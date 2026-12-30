@@ -235,7 +235,7 @@ export const getHealthConnectWritableEntries = async (): Promise<HydrationEntry[
       SELECT id, timestamp, amount, source, createdAt, updatedAt,
         healthConnectRecordId, healthConnectClientRecordId, healthConnectDataOrigin, healthConnectSyncedAt
       FROM hydration_entries
-      WHERE source IN ('quick_add', 'custom', 'edit', 'widget')
+      WHERE source IN ('quick_add', 'custom', 'edit', 'widget', 'wear_os')
         AND (healthConnectRecordId IS NULL OR healthConnectSyncedAt IS NULL
           OR updatedAt > healthConnectSyncedAt)
         AND (healthConnectDataOrigin IS NULL
@@ -246,6 +246,31 @@ export const getHealthConnectWritableEntries = async (): Promise<HydrationEntry[
   );
 
   return rows.map(mapRowToEntry);
+};
+
+// A deletion in Health Connect only removes an imported copy. Locally
+// authored drinks and unsynced edits remain under the user's control.
+export const removeImportedHydration = async (recordId: string): Promise<void> => {
+  const database = await getDatabase();
+  await database.runAsync(
+    "DELETE FROM hydration_entries WHERE source = 'health_connect' AND healthConnectRecordId = ? AND healthConnectDataOrigin != 'com.shahab.waterreminder';",
+    [recordId],
+  );
+};
+
+export const updateImportedHydration = async (
+  recordId: string,
+  amount: number,
+  timestamp: string,
+  syncedAt: string,
+): Promise<void> => {
+  const database = await getDatabase();
+  await database.runAsync(
+    `UPDATE hydration_entries SET amount = ?, timestamp = ?, updatedAt = ?, healthConnectSyncedAt = ?
+     WHERE source = 'health_connect' AND healthConnectRecordId = ?
+       AND (amount != ? OR timestamp != ?);`,
+    [amount, timestamp, syncedAt, syncedAt, recordId, amount, timestamp],
+  );
 };
 
 export const hasHydrationEntryForHealthConnectRecord = async ({

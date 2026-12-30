@@ -5,6 +5,8 @@ import { trackEventSafely } from '@platform/telemetry';
 import { refreshHydrationWidgets } from '@modules/widgets';
 import {
   addHydrationEntry,
+  updateImportedHydration,
+  removeImportedHydration,
   getHealthConnectWritableEntries,
   getHealthConnectDeletions,
   markHealthConnectDeletionSynced,
@@ -234,39 +236,59 @@ const performHealthConnectSync = async ({
       await markHealthConnectDeletionSynced(deletion.entryId);
     }
 
-    const externalRecords = await healthDataService.readHydration({
-      endTime: nowIso,
-      startTime: getSyncStartIso(state.lastSyncIso),
-    });
+    // Acquire a cursor before the initial snapshot so concurrent edits are replayed.
+    const changes = await healthDataService.readHydrationChanges?.(
+      getHealthConnectSyncMetadata().token,
+    );
+    const externalRecords =
+      changes && !changes.needsSnapshot
+        ? changes.records
+        : await healthDataService.readHydration({
+            endTime: changes ? new Date().toISOString() : nowIso,
+            startTime: getSyncStartIso(changes ? undefined : state.lastSyncIso),
+          });
+    for (const id of changes?.deletedIds ?? []) await removeImportedHydration(id);
     let importedCount = 0;
     let skippedCount = 0;
 
     for (const record of externalRecords) {
+      // Client IDs are assigned independently by each writer. Only our own
+      // can identify a local entry before the remote UUID has been saved.
+      const fromOtherApp = !!record.dataOrigin && record.dataOrigin !== 'com.shahab.waterreminder';
+      const clientRecordId = fromOtherApp ? undefined : record.clientRecordId;
       // Re-read to catch a deletion made while the Health Connect read was pending.
       const tombstones = await getHealthConnectDeletions();
       if (
         tombstones.some(
           (item) =>
             item.recordId === record.healthConnectRecordId ||
-            (record.clientRecordId !== undefined && item.clientRecordId === record.clientRecordId),
+            (clientRecordId !== undefined && item.clientRecordId === clientRecordId),
         )
       ) {
         skippedCount += 1;
         continue;
       }
       const alreadyExists = await hasHydrationEntryForHealthConnectRecord({
-        clientRecordId: record.clientRecordId,
+        clientRecordId,
         healthConnectRecordId: record.healthConnectRecordId,
       });
 
       if (alreadyExists) {
+        if (fromOtherApp) {
+          await updateImportedHydration(
+            record.healthConnectRecordId,
+            record.amountMl,
+            record.startTime,
+            nowIso,
+          );
+        }
         skippedCount += 1;
         continue;
       }
 
       await addHydrationEntry({
         amount: record.amountMl,
-        healthConnectClientRecordId: record.clientRecordId,
+        healthConnectClientRecordId: clientRecordId,
         healthConnectDataOrigin: record.dataOrigin,
         healthConnectRecordId: record.healthConnectRecordId,
         healthConnectSyncedAt: nowIso,
@@ -277,7 +299,7 @@ const performHealthConnectSync = async ({
       importedCount += 1;
     }
 
-    setHealthConnectSyncSuccess(nowIso);
+    setHealthConnectSyncSuccess(nowIso, changes?.token);
     await refreshHydrationWidgets('health_connect_sync');
     hydrationSyncListeners.forEach((listener) => listener());
     trackEventSafely('health_connect_sync_completed', { result: 'success', source: 'app' });

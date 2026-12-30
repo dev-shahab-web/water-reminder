@@ -6,7 +6,20 @@ import type { ExternalHydrationRecord } from '@platform/health';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 
+const mockUpdateImported = jest.fn<() => Promise<void>>();
+const mockRemoveImported = jest.fn<() => Promise<void>>();
 const mockHealthDataService = {
+  readHydrationChanges: jest.fn<
+    () => Promise<
+      | {
+          records: ExternalHydrationRecord[];
+          deletedIds: string[];
+          needsSnapshot: boolean;
+          token: string;
+        }
+      | undefined
+    >
+  >(),
   getAvailability: jest.fn<() => Promise<string>>(),
   getPermissionState: jest.fn<() => Promise<typeof grantedPermissionState>>(),
   readHydration: jest.fn<() => Promise<ExternalHydrationRecord[]>>(),
@@ -64,6 +77,8 @@ jest.mock('@modules/widgets', () => ({
 }));
 
 jest.mock('@modules/hydration/repository/hydration-repository', () => ({
+  updateImportedHydration: mockUpdateImported,
+  removeImportedHydration: mockRemoveImported,
   addHydrationEntry: mockAddHydrationEntry,
   getHealthConnectWritableEntries: mockGetHealthConnectWritableEntries,
   hasHydrationEntryForHealthConnectRecord: mockHasHydrationEntryForHealthConnectRecord,
@@ -143,6 +158,54 @@ describe('Health Connect sync service', () => {
       lastSyncStatus: 'idle',
     };
     configureSuccessfulSync();
+  });
+
+  it('reconciles external changes without matching client IDs across apps', async () => {
+    const record = {
+      healthConnectRecordId: 'external',
+      dataOrigin: 'other.app',
+      clientRecordId: 'widget_drink',
+      startTime: '2026-10-07T08:00:00.000Z',
+      endTime: '2026-10-07T08:01:00.000Z',
+      amountMl: 263,
+    };
+    mockHealthDataService.readHydrationChanges.mockResolvedValueOnce({
+      needsSnapshot: false,
+      token: 'next',
+      records: [record, { ...record, healthConnectRecordId: 'second' }],
+      deletedIds: ['removed'],
+    });
+    mockHasHydrationEntryForHealthConnectRecord
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false);
+    await syncHealthConnect();
+    expect(mockHealthDataService.readHydration).not.toHaveBeenCalled();
+    expect(mockRemoveImported).toHaveBeenCalledWith('removed');
+    expect(mockUpdateImported).toHaveBeenCalledWith(
+      'external',
+      263,
+      record.startTime,
+      expect.any(String),
+    );
+    expect(mockAddHydrationEntry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        healthConnectRecordId: 'second',
+        healthConnectClientRecordId: undefined,
+      }),
+    );
+    expect(mockSetHealthConnectSyncSuccess).toHaveBeenCalledWith(expect.any(String), 'next');
+  });
+
+  it('does not advance the changes token when local reconciliation fails', async () => {
+    mockHealthDataService.readHydrationChanges.mockResolvedValueOnce({
+      needsSnapshot: false,
+      token: 'next',
+      records: [],
+      deletedIds: ['removed'],
+    });
+    mockRemoveImported.mockRejectedValueOnce(new Error('busy'));
+    await expect(syncHealthConnect()).rejects.toThrow('busy');
+    expect(mockSetHealthConnectSyncSuccess).not.toHaveBeenCalled();
   });
 
   it('deletes an exported drink before importing and suppresses a stale deleted record', async () => {

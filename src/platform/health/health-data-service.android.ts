@@ -1,6 +1,7 @@
 import {
   SdkAvailabilityStatus,
   getGrantedPermissions,
+  getChanges,
   deleteRecordsByUuids,
   getSdkStatus,
   initialize,
@@ -85,6 +86,23 @@ const ensureInitialized = async (): Promise<boolean> => {
   }
 };
 
+type NativeHydration = Awaited<ReturnType<typeof readRecords<'Hydration'>>>['records'][number];
+
+const normalizeHydration = (records: NativeHydration[]): ExternalHydrationRecord[] => {
+  return records
+    .filter((record) => record.metadata?.id !== undefined)
+    .map((record) => ({
+      amountMl: Math.round(record.volume.inMilliliters),
+      clientRecordId: record.metadata?.clientRecordId ?? undefined,
+      dataOrigin: record.metadata?.dataOrigin ?? undefined,
+      endTime: record.endTime,
+      healthConnectRecordId: record.metadata?.id ?? '',
+      lastModifiedTime: record.metadata?.lastModifiedTime ?? undefined,
+      startTime: record.startTime,
+    }))
+    .filter((record) => record.amountMl > 0 && record.healthConnectRecordId.length > 0);
+};
+
 export const healthDataService: HealthDataService = {
   deleteHydration: async (recordIds, clientRecordIds): Promise<void> => {
     if (!(await ensureInitialized())) {
@@ -162,6 +180,47 @@ export const healthDataService: HealthDataService = {
     }
   },
 
+  readHydrationChanges: async (token) => {
+    if (!(await ensureInitialized())) throw new Error('Health Connect is not available.');
+    const records = new Map<string, ExternalHydrationRecord>();
+    const deleted = new Set<string>();
+    let needsSnapshot = !token;
+    let cursor = token;
+    for (;;) {
+      const page = await getChanges({ recordTypes: ['Hydration'], changesToken: cursor });
+      if (page.changesTokenExpired) {
+        if (!cursor || needsSnapshot) throw new Error('Invalid Health Connect changes token.');
+        cursor = undefined;
+        needsSnapshot = true;
+        records.clear();
+        deleted.clear();
+        continue;
+      }
+      // The native changes bridge returns read-format volumes for this hydration-only token.
+      for (const record of normalizeHydration(
+        page.upsertionChanges.map((change) => change.record as unknown as NativeHydration),
+      )) {
+        deleted.delete(record.healthConnectRecordId);
+        records.set(record.healthConnectRecordId, record);
+      }
+      for (const { recordId } of page.deletionChanges) {
+        records.delete(recordId);
+        deleted.add(recordId);
+      }
+      if (!page.nextChangesToken || (page.hasMore && cursor === page.nextChangesToken)) {
+        throw new Error('Invalid Health Connect changes page.');
+      }
+      cursor = page.nextChangesToken;
+      if (!page.hasMore)
+        return {
+          token: cursor,
+          needsSnapshot,
+          records: [...records.values()],
+          deletedIds: [...deleted],
+        };
+    }
+  },
+
   readHydration: async ({
     endTime,
     startTime,
@@ -188,18 +247,7 @@ export const healthDataService: HealthDataService = {
       pageToken = response.pageToken || undefined;
     } while (pageToken !== undefined);
 
-    return records
-      .filter((record) => record.metadata?.id !== undefined)
-      .map((record) => ({
-        amountMl: Math.round(record.volume.inMilliliters),
-        clientRecordId: record.metadata?.clientRecordId ?? undefined,
-        dataOrigin: record.metadata?.dataOrigin ?? undefined,
-        endTime: record.endTime,
-        healthConnectRecordId: record.metadata?.id ?? '',
-        lastModifiedTime: record.metadata?.lastModifiedTime ?? undefined,
-        startTime: record.startTime,
-      }))
-      .filter((record) => record.amountMl > 0 && record.healthConnectRecordId.length > 0);
+    return normalizeHydration(records);
   },
 
   revokeOrDisconnect: async (): Promise<void> => {

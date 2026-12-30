@@ -39,6 +39,12 @@ export type HealthDataService = {
   getAvailability: () => Promise<HealthDataAvailability>;
   getPermissionState: () => Promise<HealthDataPermissionState>;
   requestPermissions: () => Promise<HealthDataPermissionState>;
+  readHydrationChanges?: (token?: string) => Promise<{
+    token: string;
+    needsSnapshot: boolean;
+    records: ExternalHydrationRecord[];
+    deletedIds: string[];
+  }>;
   readHydration: (options: ReadHydrationOptions) => Promise<ExternalHydrationRecord[]>;
   writeHydration: (records: HydrationWriteRecord[]) => Promise<HealthWriteResult>;
   deleteHydration: (recordIds: string[], clientRecordIds: string[]) => Promise<void>;

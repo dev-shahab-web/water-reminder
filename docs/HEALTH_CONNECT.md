@@ -71,9 +71,10 @@ Initial sync:
 
 Incremental sync:
 
-- Reads from the last successful sync with a one-day overlap.
-- Writes new unsynced local Water Reminder entries.
-- Skips records already known locally.
+- Android reads all pages of hydration changes and saves the next token after local reconciliation.
+- An expired token starts a fresh snapshot. Absence from a snapshot alone never deletes history.
+- Explicit external deletions remove unchanged imports. Edits from the original app update the amount and time. Local edits to imports stay local.
+- Phone, widget and watch drinks share the same export queue and stable client IDs.
 
 Manual sync:
 
@@ -105,8 +106,7 @@ SQLite remains the canonical local source of truth. Health Connect is a reconcil
 Water Reminder prevents duplicates using:
 
 - Health Connect record id.
-- Health Connect client record id.
-- Local entry id when it matches the Health Connect client record id.
+- Water Reminder client record IDs and matching local entry IDs. Other apps can reuse these strings, so their records are matched by Health Connect record ID.
 
 Imported records use `source = health_connect`.
 
@@ -123,6 +123,7 @@ SQLite stores hydration entries and Health Connect metadata:
 
 MMKV stores sync metadata only:
 
+- `hydrationChangesToken`
 - `healthConnectLastError`
 - `healthConnectLastSyncIso`
 - `healthConnectLastSyncStatus`
