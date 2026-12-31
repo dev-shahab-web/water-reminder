@@ -17,7 +17,7 @@ The product identity is water-inspired rather than blue-themed. Visual decisions
 
 ## Visual Identity
 
-The app icon is "First sip": Mochi the otter drinking from the blue mug, on river teal. It is the app icon, splash mark, widget mark, and small in-app identity cue. The status bar notification icon keeps the older water drop, which stays readable in one color at that size.
+The app icon is "First sip": Mochi the otter drinking from the blue mug, on river teal. It is the app icon, splash mark, and small in-app identity cue. The status bar notification icon keeps the older water drop, which stays readable in one color at that size.
 
 Primary source asset:
 
@@ -44,7 +44,7 @@ Preferred feeling:
 
 - Light mode: mist background, white surfaces, teal/aqua progress, moss success.
 - Dark mode: night surfaces, aqua progress, low-glare contrast.
-- Widget: small mark, readable text, restrained progress color.
+- Widget: Mochi at the river, readable text, restrained progress color.
 
 Avoid:
 

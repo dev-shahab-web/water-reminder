@@ -6,13 +6,14 @@
     <title>Page not found | Water Reminder</title>
     <meta name="robots" content="noindex" />
     <link rel="icon" href="./favicon.png" type="image/png" />
+    <link rel="preload" href="./assets/nunito-bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="site-header">
       <nav class="nav" aria-label="Main navigation">
         <a class="brand" href="./index.html" aria-label="Water Reminder home">
-          <span class="brand-mark" aria-hidden="true">💧</span>
+          <img class="brand-mark" src="./favicon.png" alt="" width="44" height="44" />
           <span class="brand-text">
             <span class="brand-title">Water Reminder</span>
             <span class="brand-subtitle">Privacy & support</span>
@@ -20,9 +21,9 @@
         </a>
       </nav>
     </header>
-    <main>
-      <section class="hero">
-        <p class="eyebrow">404</p>
+    <main class="lost">
+      <img src="./assets/mochi-wave.webp" alt="Mochi the otter waving" width="718" height="718" />
+      <div>
         <h1>Page not found.</h1>
         <p class="lede">The page you requested is not available.</p>
         <div class="button-row">
@@ -30,7 +31,7 @@
           <a class="button secondary" href="./privacy-policy.html">Read Privacy Policy</a>
           <a class="button secondary" href="./support.html">Get support</a>
         </div>
-      </section>
+      </div>
     </main>
     <footer class="site-footer">
       <p class="footer-meta">Version 1.0.0 · Last updated: July 2026</p>

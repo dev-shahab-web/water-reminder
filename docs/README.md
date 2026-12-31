@@ -14,12 +14,16 @@ Static site files:
 - `support.html`
 - `terms.html`
 - `styles.css`
+- `mochi.js`: the mugs on the home page and the way parts of it appear
+- `assets/`: the river, Mochi, the mugs, app captures and the Nunito font (Open Font License)
 - `404.html`
 - `robots.txt`
 - `sitemap.xml`
 - `.nojekyll`
 
-The site uses only local HTML/CSS. It does not load analytics, cookies, external fonts, CDN assets, or third-party scripts.
+The site uses only local HTML, CSS and one small local script. It does not load analytics, cookies, external fonts, CDN assets, or third-party scripts.
+
+The pictures come from the app's own drawing code. Run `node scripts/render-banners.cjs` after changing Mochi or the river, and `node scripts/render-store-screenshots.cjs` after taking new captures.
 
 ## GitHub Pages Setup
 

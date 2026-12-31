@@ -15,16 +15,20 @@
       content="Support information, FAQs, bug reporting, and feature request guidance for Water Reminder."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://dev-shahab-web.github.io/water-reminder/support.html" />
-    <meta name="theme-color" content="#007A8A" />
+    <meta
+      property="og:url"
+      content="https://dev-shahab-web.github.io/water-reminder/support.html"
+    />
+    <meta name="theme-color" content="#fff4df" />
     <link rel="icon" href="./favicon.png" type="image/png" />
+    <link rel="preload" href="./assets/nunito-bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="site-header">
       <nav class="nav" aria-label="Main navigation">
         <a class="brand" href="./index.html" aria-label="Water Reminder home">
-          <span class="brand-mark" aria-hidden="true">💧</span>
+          <img class="brand-mark" src="./favicon.png" alt="" width="44" height="44" />
           <span class="brand-text">
             <span class="brand-title">Water Reminder</span>
             <span class="brand-subtitle">Support</span>
@@ -40,6 +44,10 @@
         </div>
       </nav>
     </header>
+
+    <div class="shore" aria-hidden="true">
+      <img class="shore-mochi" src="./assets/mochi-hello.webp" alt="" width="718" height="718" />
+    </div>
 
     <main>
       <article class="policy-card">
@@ -77,9 +85,7 @@
           </p>
 
           <h3>Can I turn off diagnostics?</h3>
-          <p>
-            Yes. Anonymous diagnostics are controlled by an in-app setting and default to off.
-          </p>
+          <p>Yes. Anonymous diagnostics are controlled by an in-app setting and default to off.</p>
         </section>
 
         <section>
@@ -107,7 +113,10 @@
           <h2>Open Source</h2>
           <p>
             Water Reminder is open source. Source code is available at
-            <a href="https://github.com/dev-shahab-web/water-reminder" target="_blank" rel="noopener"
+            <a
+              href="https://github.com/dev-shahab-web/water-reminder"
+              target="_blank"
+              rel="noopener"
               >github.com/dev-shahab-web/water-reminder</a
             >.
           </p>

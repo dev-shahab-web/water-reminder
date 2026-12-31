@@ -1,32 +1,15 @@
 # Play Store Visual Assets
 
-> The app icon and splash described here were replaced by the Mochi "First sip" icon. See [Brand Guidelines](../BRAND_GUIDELINES.md).
-
 ## Visual Direction
 
-Play Store assets should look like the product: calm, useful, private, and water-led. Use real UI and brand elements rather than generic wellness photography.
+Play Store assets look like the product: Mochi the otter by the river, calm and useful. The pictures come from the app's own drawing code, and screenshots are real captures.
 
-## 512 x 512 App Icon
-
-Composition:
-
-- Mist rounded-square background.
-- Centered teal water drop.
-- One soft ripple highlight across the lower third.
-- Subtle aqua support circle or background field.
-- Strong silhouette for small size.
-
-Do not include text, shadows that muddy the silhouette, medical crosses, bottles, glasses, or extra droplets.
-
-## 1024 x 500 Feature Graphic
-
-Recommended concept:
-
-- Mist-to-aqua calm background.
-- Large brand drop/ripple mark on one side.
-- Subtle water surface line or ripple rings.
-- Optional cropped Home hydration ring UI on the other side.
-- Very short text only if required: `Water Reminder`.
+| Asset                         | File                                               | Drawn by                                                                            |
+| ----------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 512 x 512 app icon            | `assets/branding/store/play-store-icon.png`        | `node scripts/render-brand-assets.cjs`                                              |
+| 1024 x 500 feature graphic    | `assets/branding/store/feature-graphic.png`        | `node scripts/render-banners.cjs --banners`                                         |
+| 1080 x 1920 phone screenshots | `docs/store/phone-play-listing-2026-12-31/upload/` | `node scripts/render-store-screenshots.cjs`, from the captures in `raw/` next to it |
+| 384 x 384 watch screenshots   | `docs/store/wear-play-listing-2026-12-31/upload/`  | Plain captures, no frames or captions                                               |
 
 No medical claims, no "best app", no disease prevention, no busy lifestyle photography.
 
@@ -60,7 +43,7 @@ Caption style:
 
 - "Log water in seconds."
 - "Gentle reminders, never pressure."
-- "Progress on your home screen."
+- "Mochi on your home screen."
 - "Optional Health Connect sync."
 - "Private by default."
 
@@ -80,24 +63,16 @@ Device frames are optional. If used:
 - Keep the app UI large enough to inspect.
 - Do not cover important controls with captions.
 
-## Illustration Add-ons
+## Illustration
 
-Allowed supporting illustration elements:
-
-- Soft ripple rings.
-- Thin curved water surface.
-- Mist gradient panels.
-- Subtle drop silhouette.
-- Glass-like highlight.
+Allowed around a screenshot: the river, the grass and Mochi as the app draws them, and the cream caption panel.
 
 Not allowed:
 
-- Characters/mascots.
-- Cartoon splashes.
-- Beach/ocean scenes.
+- Other characters, or Mochi redrawn in another style.
 - Medical diagrams.
 - Fitness transformation imagery.
 
 ## Image Model Prompt For Store Graphic
 
-> Premium Android app store feature graphic for Water Reminder, calm mist background, centered teal water-drop ripple logo, subtle translucent aqua water surface, minimal Material 3 UI preview, privacy-first hydration tracker, clean spacing, no medical claims, no cartoon splash, no stock photo, no neon blue.
+> No prompt is needed: `scripts/render-banners.cjs` draws the feature graphic.

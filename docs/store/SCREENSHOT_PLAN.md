@@ -2,20 +2,22 @@
 
 Capture screenshots from a release build or Play-installed internal build.
 
-| #   | Screen                     | Sample data                        | Theme                | Caption                                | Device state                            | Privacy cleanup                   | Frame    |
-| --- | -------------------------- | ---------------------------------- | -------------------- | -------------------------------------- | --------------------------------------- | --------------------------------- | -------- |
-| 1   | Home dashboard             | Today at 60-75%, 3 entries         | Dark                 | Track today's hydration calmly         | Clean status bar                        | No personal notifications         | Optional |
-| 2   | Quick add / recent entries | 250/500/750 quick-add visible      | Light                | Log water in seconds                   | No keyboard                             | Sample-only data                  | Optional |
-| 3   | Widget                     | Compact or medium widget           | System/dark launcher | Progress on your home screen           | No private widgets nearby               | Use test home screen              | Optional |
-| 4   | Reminders                  | Reminder card with active schedule | Light                | Gentle reminders, never pressure       | Notification permission already handled | No real reminder times if private | Optional |
-| 5   | History                    | Several sample days                | Dark                 | Review recent hydration history        | Clean status bar                        | Sample-only data                  | Optional |
-| 6   | Statistics                 | Weekly/monthly insights            | Light                | Understand your rhythm                 | Clean status bar                        | Sample-only data                  | Optional |
-| 7   | Health Connect             | Connected or explanation state     | Dark                 | Optional Health Connect hydration sync | Permission state visible                | No record IDs or raw values       | Optional |
-| 8   | Settings privacy           | Diagnostics toggle off             | Light                | Privacy-conscious by default           | Clean status bar                        | No email shown                    | Optional |
+The current set is in `phone-play-listing-2026-12-31/`. Use the same plan when you take new captures.
+
+| #   | Screen            | Sample data                   | Light | Caption                          |
+| --- | ----------------- | ----------------------------- | ----- | -------------------------------- |
+| 1   | Today             | Half of the goal, 3 drinks    | Day   | Drink water with Mochi           |
+| 2   | Goal reached      | The drink that reaches it     | Day   | Every sip makes Mochi happy      |
+| 3   | Home screen       | Large widget                  | Day   | Mochi on your home screen        |
+| 4   | Reminders         | Reminders switched on         | Dusk  | Gentle reminders, never pressure |
+| 5   | History           | A finished day                | Dusk  | Look back at any day             |
+| 6   | Insights          | A streak of good days         | Dusk  | See your good days add up        |
+| 7   | Today at night    | Goal reached, dark theme      | Night | The river follows your clock     |
+| 8   | Settings, privacy | Anonymous diagnostics are off | Night | Private by default               |
 
 ## Capture Notes
 
 - Use realistic but synthetic hydration data.
 - Do not show Play Console, Firebase, logs, debug menus, or raw exceptions.
 - Do not use claims like medically accurate, prevents dehydration, or guaranteed reminders.
-- If using a device frame, use one consistent Android frame style.
+- After new captures, run `node scripts/render-store-screenshots.cjs`. It adds the frame and the caption.

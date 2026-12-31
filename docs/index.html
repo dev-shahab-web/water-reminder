@@ -3,28 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Water Reminder Privacy & Support</title>
+    <title>Water Reminder: drink water with Mochi</title>
     <meta
       name="description"
-      content="Privacy policy, support information, and legal resources for the Water Reminder Android app."
+      content="A calm Android water reminder with Mochi the otter. Privacy policy, support, and legal resources."
     />
     <link rel="canonical" href="https://dev-shahab-web.github.io/water-reminder/" />
-    <meta property="og:title" content="Water Reminder Privacy & Support" />
+    <meta property="og:title" content="Water Reminder: drink water with Mochi" />
     <meta
       property="og:description"
-      content="Privacy policy and support information for Water Reminder, an Android hydration reminder app."
+      content="A calm Android water reminder with Mochi the otter. Privacy policy and support."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://dev-shahab-web.github.io/water-reminder/" />
-    <meta name="theme-color" content="#007A8A" />
+    <meta
+      property="og:image"
+      content="https://dev-shahab-web.github.io/water-reminder/assets/share.jpg"
+    />
+    <meta name="theme-color" content="#fff4df" />
     <link rel="icon" href="./favicon.png" type="image/png" />
+    <link rel="preload" href="./assets/nunito-bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="site-header">
       <nav class="nav" aria-label="Main navigation">
         <a class="brand" href="./index.html" aria-label="Water Reminder home">
-          <span class="brand-mark" aria-hidden="true">💧</span>
+          <img class="brand-mark" src="./favicon.png" alt="" width="44" height="44" />
           <span class="brand-text">
             <span class="brand-title">Water Reminder</span>
             <span class="brand-subtitle">Privacy & support</span>
@@ -42,74 +47,187 @@
     </header>
 
     <main>
-      <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow">Health & Fitness Android app</p>
-        <h1 id="page-title">Calm hydration tracking, privacy-aware by design.</h1>
-        <p class="lede">
-          Water Reminder helps users log water, manage reminders, use Android Health Connect
-          hydration sync, and review progress without requiring an account or login.
-        </p>
-        <div class="button-row">
-          <a class="button" href="./privacy-policy.html">Read the Privacy Policy</a>
-          <a class="button secondary" href="./support.html">Get support</a>
+      <section class="morning" aria-labelledby="page-title">
+        <div class="river river-day">
+          <img
+            class="mochi"
+            id="mochi"
+            src="./assets/mochi-wave.webp"
+            alt="Mochi, an otter with a red scarf and a blue mug, waving from the river bank"
+            width="718"
+            height="718"
+          />
+          <div class="hello">
+            <h1 id="page-title">Drink water with Mochi</h1>
+            <p class="lede">
+              Water Reminder is a calm Android app for logging water, with gentle reminders and an
+              otter who is happy about every sip. No account needed.
+            </p>
+            <div class="button-row">
+              <a class="button" href="./privacy-policy.html">Read the Privacy Policy</a>
+              <a class="button secondary" href="./support.html">Get support</a>
+            </div>
+          </div>
+        </div>
+        <div class="today" id="today" data-ui>
+          <p class="amount" aria-live="polite">
+            <strong id="amount">750</strong> <span id="goal">/ 2000 ml</span>
+          </p>
+          <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+          <p class="today-hint" id="hint">1250 ml to go. Pick a mug for Mochi.</p>
+          <div class="mugs" id="mugs" hidden>
+            <button type="button" data-ml="250">
+              <img src="./assets/mug-cup.svg" alt="" width="62" height="59" />+250 ml
+            </button>
+            <button type="button" data-ml="500">
+              <img src="./assets/mug-mug.svg" alt="" width="95" height="73" />+500 ml
+            </button>
+            <button type="button" data-ml="750">
+              <img src="./assets/mug-big.svg" alt="" width="111" height="85" />+750 ml
+            </button>
+          </div>
         </div>
       </section>
 
-      <section class="card-grid" aria-label="Key privacy details">
-        <article class="card">
-          <h2>Local-first app data</h2>
+      <section class="screens" aria-labelledby="screens-title">
+        <div class="screens-copy">
+          <h2 id="screens-title">Every sip in one place</h2>
           <p>
-            Hydration logs, preferences, goals, reminder settings, and related app data are stored
-            locally on the user's device.
+            Log a mug with one tap, look back at any day, and see how your week is going. The river
+            in the app follows the clock, from morning light to moonlight.
           </p>
-        </article>
-        <article class="card">
-          <h2>Optional Health Connect</h2>
-          <p>
-            Water Reminder reads or writes hydration data through Android Health Connect only after
-            explicit user permission.
-          </p>
-        </article>
-        <article class="card">
-          <h2>Diagnostics default off</h2>
-          <p>
-            Firebase Analytics and Crashlytics diagnostics are optional and controlled by an in-app
-            setting that defaults to off.
-          </p>
-        </article>
+        </div>
+        <figure class="phone phone-tall">
+          <img
+            src="./assets/screen-today.webp"
+            alt="Today in the app: Mochi by the river, the amount so far and three mugs"
+            width="540"
+            height="1200"
+            loading="lazy"
+          />
+          <figcaption>Today</figcaption>
+        </figure>
+        <figure class="phone">
+          <img
+            src="./assets/screen-history.webp"
+            alt="History in the app: a calendar and the drinks of a day"
+            width="540"
+            height="1200"
+            loading="lazy"
+          />
+          <figcaption>History</figcaption>
+        </figure>
+        <figure class="phone">
+          <img
+            src="./assets/screen-insights.webp"
+            alt="Insights in the app: the amounts of a week"
+            width="540"
+            height="1200"
+            loading="lazy"
+          />
+          <figcaption>Insights</figcaption>
+        </figure>
       </section>
 
-      <section class="policy-card" aria-labelledby="support-title">
-        <h2 id="support-title">Support</h2>
-        <p>
-          For privacy questions, app support, or data-safety requests, email
-          <a href="mailto:waterreminder.help@gmail.com">waterreminder.help@gmail.com</a>.
-        </p>
-        <p>
-          You can also visit the <a href="./support.html">Support page</a> for FAQs, bug reporting
-          guidance, and feature request guidance.
-        </p>
+      <section class="evening river river-dusk" aria-labelledby="evening-title">
+        <div class="evening-copy">
+          <h2 id="evening-title">Mochi stays close by</h2>
+          <p>
+            With Water Reminder Plus, Mochi also sits on your home screen and on your Wear OS watch.
+            Add water there and it appears in the app.
+          </p>
+        </div>
+        <img
+          class="widget"
+          src="./assets/screen-widget.webp"
+          alt="The home screen widget with Mochi, the amount so far and three mugs"
+          width="981"
+          height="811"
+          loading="lazy"
+        />
+        <img
+          class="watch"
+          src="./assets/screen-watch.webp"
+          alt="The watch app with Mochi, the amount so far and a button to add 250 ml"
+          width="450"
+          height="450"
+          loading="lazy"
+        />
       </section>
 
-      <section class="policy-card" aria-labelledby="open-source-title">
-        <h2 id="open-source-title">Open Source</h2>
-        <p>
-          Water Reminder is an open-source project. The source code is available on GitHub:
-        </p>
-        <p>
-          <a href="https://github.com/dev-shahab-web/water-reminder" target="_blank" rel="noopener"
-            >github.com/dev-shahab-web/water-reminder</a
-          >
-        </p>
+      <section class="yours" aria-labelledby="yours-title">
+        <h2 id="yours-title">Your water log stays yours</h2>
+        <div class="facts">
+          <div>
+            <h3>Local-first app data</h3>
+            <p>
+              Hydration logs, preferences, goals, reminder settings, and related app data are stored
+              locally on the user's device.
+            </p>
+          </div>
+          <div>
+            <h3>Optional Health Connect</h3>
+            <p>
+              Water Reminder reads or writes hydration data through Android Health Connect only
+              after explicit user permission.
+            </p>
+          </div>
+          <div>
+            <h3>Diagnostics default off</h3>
+            <p>
+              Firebase Analytics and Crashlytics diagnostics are optional and controlled by an
+              in-app setting that defaults to off.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="help" aria-labelledby="support-title">
+        <div>
+          <h2 id="support-title">Support</h2>
+          <p>
+            For privacy questions, app support, or data-safety requests, email
+            <a href="mailto:waterreminder.help@gmail.com">waterreminder.help@gmail.com</a>.
+          </p>
+          <p>
+            You can also visit the <a href="./support.html">Support page</a> for FAQs, bug reporting
+            guidance, and feature request guidance.
+          </p>
+        </div>
+        <div>
+          <h2 id="open-source-title">Open Source</h2>
+          <p>
+            Water Reminder is an open-source project. The source code is available on GitHub:
+            <a
+              href="https://github.com/dev-shahab-web/water-reminder"
+              target="_blank"
+              rel="noopener"
+              >github.com/dev-shahab-web/water-reminder</a
+            >
+          </p>
+        </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p class="footer-meta">Version 1.0.0 · Last updated: July 2026</p>
-      <p>
-        © 2026 Mohd Shahabuddin. Water Reminder is a general wellness app and does not provide
-        medical advice.
-      </p>
+    <footer class="night">
+      <div class="river river-night">
+        <img
+          class="mochi"
+          src="./assets/mochi-sleep.webp"
+          alt="Mochi asleep by the river"
+          width="718"
+          height="718"
+          loading="lazy"
+        />
+      </div>
+      <div class="night-words">
+        <p class="good-night">Good night, see you at the river.</p>
+        <p>
+          © 2026 Mohd Shahabuddin. Water Reminder is a general wellness app and does not provide
+          medical advice.
+        </p>
+      </div>
     </footer>
+    <script src="./mochi.js" defer></script>
   </body>
 </html>
