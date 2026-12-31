@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">Water Reminder</string>
     <string name="tile_name">Daily hydration</string>
-    <string name="today">TODAY</string>
     <string name="goal_progress">%1$s of %2$s</string>
     <string name="add_amount">+ %1$s</string>
     <string name="add_water_label">Add %1$s of water</string>
@@ -12,12 +11,12 @@
     <string name="undone">Drink removed</string>
     <string name="back">Go back</string>
     <string name="connect_title">Your day, on your wrist.</string>
-    <string name="connect_body">Open Water Reminder on your paired phone to connect your day and Plus membership.</string>
+    <string name="connect_body">Open the phone app to connect your day and Plus.</string>
     <string name="open_phone">Open on phone</string>
     <string name="open_watch">Open app</string>
     <string name="retry">Sync now</string>
     <string name="plus_title">A little help from Plus.</string>
-    <string name="plus_body">Open Water Reminder on your phone to unlock or refresh your Plus access.</string>
+    <string name="plus_body">Open the phone app to unlock or refresh Plus.</string>
     <string name="setup_body">Finish setting up Water Reminder on your phone, then return here.</string>
     <string name="sync_pending">%1$d saved on watch</string>
     <string name="sync_current">Synced with phone</string>
@@ -36,4 +35,5 @@
     <string name="connect_short">Connect</string>
     <string name="complication_description">Today’s hydration progress</string>
     <string name="complication_progress_description">Today’s hydration progress, %1$d percent of daily goal</string>
+    <string name="tile_invite">Mochi is waiting for you</string>
 </resources>

@@ -29,7 +29,7 @@ class HydrationComplicationService : SuspendingComplicationDataSourceService() {
         val text = if (!access) getString(if (snapshot == null) R.string.connect_short else R.string.plus_short) else "$percent%"
         val action = PendingIntent.getActivity(this@HydrationComplicationService, 0, Intent(this@HydrationComplicationService, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val description = PlainComplicationText.Builder(if (access) getString(R.string.complication_progress_description, percent) else getString(if (snapshot == null) R.string.connect_body else R.string.plus_body)).build()
-        val image = MonochromaticImage.Builder(Icon.createWithResource(this@HydrationComplicationService, R.drawable.ic_water_mono)).build()
+        val image = MonochromaticImage.Builder(Icon.createWithResource(this@HydrationComplicationService, R.drawable.ic_mochi_mono)).build()
         val zone = ZoneId.of(snapshot?.zone ?: ZoneId.systemDefault().id)
         val boundary = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
         val validUntil = minOf(boundary, snapshot?.accessUntil?.takeIf { it > now } ?: boundary)
@@ -43,7 +43,7 @@ class HydrationComplicationService : SuspendingComplicationDataSourceService() {
     override fun getPreviewData(type: ComplicationType): ComplicationData {
         val description = PlainComplicationText.Builder(getString(R.string.complication_progress_description, 50)).build()
         val text = PlainComplicationText.Builder("50%").build()
-        val image = MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_water_mono)).build()
+        val image = MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_mochi_mono)).build()
         return if (type == ComplicationType.RANGED_VALUE) RangedValueComplicationData.Builder(50f, 0f, 100f, description).setText(text).setMonochromaticImage(image).build()
         else ShortTextComplicationData.Builder(text, description).setMonochromaticImage(image).build()
     }

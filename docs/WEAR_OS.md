@@ -7,6 +7,10 @@ watches. Older Samsung watches running Tizen are not compatible.
 The phone remains the source of truth. The watch displays today's progress,
 logs the phone's quick amounts, and can undo its own recent entries. Goal,
 units, dark theme palette, bundled fonts, and reduced motion follow the phone.
+Mochi sits by the river on the first screen: the light follows the clock and Mochi
+cheers when you add water. Mochi moves only when something happens, so an open
+screen runs no idle animation. `node scripts/render-wear-art.cjs` draws the
+pictures; `python3 scripts/generate-wear-preview.py` draws the tile preview.
 A Daily hydration tile opens logging; a short-text or ranged-value watch-face
 complication displays goal progress. These surfaces never write a drink just
 because they became visible.
