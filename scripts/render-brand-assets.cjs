@@ -1,92 +1,12 @@
-/* global __dirname */
 // Draws the "First sip" app icon with the app's own Mochi, using the web build of Skia.
 // Run it after changing Mochi's looks: node scripts/render-brand-assets.cjs
 const fs = require('node:fs');
-const Module = require('node:module');
 const path = require('node:path');
-const babel = require('@babel/core');
-
-const root = path.resolve(__dirname, '..');
-const components = path.join(root, 'src/modules/hydration/components');
-
-for (const extension of ['.ts', '.tsx']) {
-  Module._extensions[extension] = (module, filename) =>
-    module._compile(
-      babel.transformSync(fs.readFileSync(filename, 'utf8'), {
-        babelrc: false,
-        configFile: false,
-        filename,
-        plugins: [require.resolve('@babel/plugin-transform-modules-commonjs')],
-        presets: [
-          [
-            require.resolve('@babel/preset-typescript'),
-            { allExtensions: true, isTSX: filename.endsWith('x') },
-          ],
-        ],
-      }).code,
-      filename,
-    );
-}
-
-// The rig only needs to be read at one moment, so an animation is a plain list of steps.
-const curves = {
-  back: (s) => (t) => t * t * ((s + 1) * t - s),
-  cubic: (t) => t ** 3,
-  in: (curve) => curve,
-  inOut: (curve) => (t) => (t < 0.5 ? curve(2 * t) / 2 : 1 - curve(2 * (1 - t)) / 2),
-  out: (curve) => (t) => 1 - curve(1 - t),
-  quad: (t) => t * t,
-  sin: (t) => 1 - Math.cos((t * Math.PI) / 2),
-};
-const reanimated = {
-  Easing: new Proxy(curves, { get: (known, name) => known[name] ?? ((t) => t) }),
-  cancelAnimation: () => undefined,
-  makeMutable: (initial) => ({
-    value: initial,
-    set(next) {
-      this.value = next;
-    },
-  }),
-  withSequence: (...steps) => steps.flat(),
-  withTiming: (value, { duration, easing } = {}) => [{ duration, easing, value }],
-};
-const load = Module._load;
-Module._load = function resolve(request, parent, isMain) {
-  if (request === 'react-native-reanimated') return reanimated;
-  if (request === 'react') return {};
-  const local = request.startsWith('@shared/')
-    ? path.join(root, 'src/shared', request.slice('@shared/'.length))
-    : request;
-  return load.call(this, local, parent, isMain);
-};
+const { openStudio } = require('./mochi-studio.cjs');
 
 const main = async () => {
-  const canvasKitPath = path.dirname(require.resolve('canvaskit-wasm/bin/canvaskit.js'));
-  const canvasKit = await require('canvaskit-wasm/bin/canvaskit.js')({
-    locateFile: (file) => path.join(canvasKitPath, file),
-  });
-  const { JsiSkApi } = require(
-    path.join(root, 'node_modules/@shopify/react-native-skia/lib/commonjs/skia/web/JsiSkia.js'),
-  );
-  const Skia = JsiSkApi(canvasKit);
-  const { createMochiArt, drawMochi } = require(path.join(components, 'mochi-art.ts'));
-  const { createRig, getPose, perform } = require(path.join(components, 'mochi-rig.ts'));
-  const { getMugShape } = require(path.join(root, 'src/shared/components/mug-shape.ts'));
-
-  const paint = (color, { alpha = 1, stroke } = {}) => {
-    const next = Skia.Paint();
-    next.setAntiAlias(true);
-    next.setColor(Skia.Color(color));
-    next.setAlphaf(alpha);
-    if (stroke) {
-      next.setStyle(1);
-      next.setStrokeWidth(stroke);
-      next.setStrokeCap(1);
-      next.setStrokeJoin(1);
-    }
-    return next;
-  };
-  const shape = (d) => Skia.Path.MakeFromSVGString(d);
+  const { Skia, component, getMoment, mugs, paint, root, shape } = await openStudio();
+  const { createMochiArt, drawMochi } = component('mochi-art.ts');
 
   // Everything is drawn on the 72 units a launcher shows, inside a 108 unit adaptive icon.
   const background = (canvas) => {
@@ -115,25 +35,7 @@ const main = async () => {
   const mochi = (canvas, pixels) => {
     const at = 1500;
     const scale = 0.33;
-    const rig = createRig();
-    const resting = getPose('hello');
-    perform(rig, 'hello', { action: 'drink' });
-    const state = Object.fromEntries(
-      Object.entries(rig).map(([channel, { value: steps }]) => {
-        if (!Array.isArray(steps)) return [channel, steps];
-        let value = resting[channel];
-        let left = at;
-        for (const step of steps) {
-          if (left < step.duration) {
-            const progress = (step.easing ?? ((t) => t))(left / step.duration);
-            return [channel, value + (step.value - value) * progress];
-          }
-          left -= step.duration;
-          value = step.value;
-        }
-        return [channel, value];
-      }),
-    );
+    const state = getMoment('hello', 'drink', at);
     canvas.save();
     canvas.translate(36 - 120 * scale, 35 - 88 * scale);
     canvas.scale(scale, scale);
@@ -142,7 +44,7 @@ const main = async () => {
       createMochiArt(Skia, scale * pixels * 2),
       { ...state, gulp: 0 },
       {
-        cup: getMugShape(500),
+        cup: mugs.getMugShape(500),
         gazeX: 0,
         gazeY: 0,
         lying: false,
@@ -208,14 +110,7 @@ const main = async () => {
   render(`${app}/adaptive-icon-foreground.png`, 432, { adaptive: true, layers: [mochi] });
   render(`${app}/monochrome-icon.png`, 432, { adaptive: true, layers: [silhouette] });
   render(`${app}/splash-icon.png`, 1024, { layers: picture, round: true });
-  render(
-    [
-      `${app}/widget-icon.png`,
-      'plugins/water-reminder-widget/android/res/drawable/water_reminder_widget_mark.png',
-    ],
-    512,
-    { layers: picture, round: true },
-  );
+  render([`${app}/widget-icon.png`], 512, { layers: picture, round: true });
   render(`${app}/favicon.png`, 64, { layers: picture, round: true });
   render('assets/branding/store/play-store-icon.png', 512, { layers: picture });
 };

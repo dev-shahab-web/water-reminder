@@ -52,10 +52,14 @@ module.exports = function withWaterReminderNotifications(config) {
             );
         }
       };
-      // Files of the earlier design use colors that are gone, so a leftover copy stops the build.
+      // Files of the earlier design use colors that are gone, so a leftover copy stops the build
+      // or stays in the app unused.
       for (const retired of [
         'drawable/notification_glass_tile.xml',
         'layout/water_reminder_notification.xml',
+        ...['bottle', 'cup', 'mug', 'pitcher', 'tall', 'tumbler'].map(
+          (kind) => `drawable/notification_glass_${kind}.xml`,
+        ),
       ])
         fs.rmSync(path.join(main, 'res', retired), { force: true });
       copy(path.join(__dirname, 'android/res'), path.join(main, 'res'));
@@ -69,28 +73,6 @@ module.exports = function withWaterReminderNotifications(config) {
       fs.mkdirSync(pictures, { recursive: true });
       for (const name of fs.readdirSync(art))
         fs.copyFileSync(path.join(art, name), path.join(pictures, name));
-      // The home screen widget draws its glasses from these.
-      const vessels = require('../../assets/illustrations/glass-vessels.json');
-      for (const [kind, vessel] of Object.entries(vessels)) {
-        const stroke = (d, color, width) =>
-          `<path android:pathData="${d}" android:strokeColor="${color}" android:strokeWidth="${width}" android:strokeLineCap="round" android:strokeLineJoin="round"/>`;
-        const xml = `<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="80dp" android:height="88dp" android:viewportWidth="100" android:viewportHeight="112">
-${vessel.handle ? stroke(vessel.handle, '#318BC1', 4) : ''}
-<path android:pathData="${vessel.body}" android:fillColor="#EFFAFF"/>
-<group><clip-path android:pathData="${vessel.body}"/>
-<path android:pathData="M8 ${vessel.waterY} Q28 ${vessel.waterY - 6} 49 ${vessel.waterY} T94 ${vessel.waterY} V102 H8 Z">
-<aapt:attr name="android:fillColor"><gradient android:startX="20" android:startY="35" android:endX="78" android:endY="98" android:startColor="#67D6FA" android:endColor="#258EEC" android:type="linear"/></aapt:attr>
-</path>
-${stroke(vessel.highlight, '#CCFFFFFF', 4)}
-</group>
-${stroke(vessel.body, '#318BC1', 3)}
-${stroke(vessel.rim, '#277DAF', 4)}
-${kind === 'cup' ? stroke('M20 94 H74', '#318BC1', 3) : ''}
-${kind === 'bottle' ? '<path android:pathData="M38 8 H62 V18 H38 Z" android:fillColor="#64C4F1" android:strokeColor="#318BC1" android:strokeWidth="3"/>' : ''}
-</vector>`;
-        fs.writeFileSync(path.join(main, 'res/drawable', `notification_glass_${kind}.xml`), xml);
-      }
       return mod;
     },
   ]);

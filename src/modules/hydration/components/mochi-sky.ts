@@ -68,3 +68,13 @@ export function useSky(active: boolean) {
   }, [active]);
   return sky;
 }
+
+/** The pictures of the hour, each covering the ones before it by just its own share. */
+export const getBankLayers = ({ day, golden, night }: Pick<Sky, 'day' | 'golden' | 'night'>) => {
+  let total = 0;
+  return Object.entries({ day, golden, night }).flatMap(([light, share]) => {
+    if (share < 0.01) return [];
+    total += share;
+    return [{ light: light as 'day' | 'golden' | 'night', opacity: share / total }];
+  });
+};

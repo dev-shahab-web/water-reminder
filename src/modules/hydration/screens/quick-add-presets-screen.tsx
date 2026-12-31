@@ -7,12 +7,14 @@ import { router } from 'expo-router';
 import { useTheme } from 'react-native-paper';
 
 import {
+  EnamelMug,
   IconButton,
   MaterialCommunityIcon,
   PrimaryButton,
   SecondaryButton,
   SectionHeader,
 } from '@shared/components';
+import { getMugShape, getMugWidth, mugShapes } from '@shared/components/mug-shape';
 import type { AppTheme } from '@shared/theme';
 import { useSettingsSnapshot, type MeasurementUnit } from '@modules/settings';
 import { SegmentedSetting } from '@modules/settings/components/segmented-setting';
@@ -25,7 +27,6 @@ import {
 
 import type { QuickAddPreset } from '../types';
 import { MochiScreen } from '../components/mochi-screen';
-import { GlassIllustration } from '../components/glass-illustration';
 import {
   maxQuickAddPresetAmountMl,
   maxQuickAddPresetCount,
@@ -38,6 +39,13 @@ import {
   formatGlassCapacity,
   getGlassOptions,
 } from '../utils/glass-options';
+
+/** Several sizes share one mug, so it also grows a little with the amount. */
+const getGlassWidth = (amountMl: number) => {
+  const shape = getMugShape(amountMl);
+  const { upTo } = mugShapes.find(({ kind }) => kind === shape.kind) ?? mugShapes[0];
+  return getMugWidth(shape) * (0.8 + 0.2 * Math.min(1, amountMl / Math.min(upTo, 1000)));
+};
 
 export function QuickAddPresetsScreen() {
   const theme = useTheme<AppTheme>();
@@ -197,7 +205,12 @@ export function QuickAddPresetsScreen() {
                       size={18}
                     />
                   </View>
-                  <GlassIllustration amountMl={glass.amountMl} />
+                  <View style={styles.mug}>
+                    <EnamelMug
+                      amountMl={glass.amountMl}
+                      size={getGlassWidth(glass.amountMl) * 0.72}
+                    />
+                  </View>
                   <Text style={[styles.presetAmount, { color: theme.app.colors.textPrimary }]}>
                     {glass.label}
                   </Text>
@@ -312,7 +325,9 @@ export function QuickAddPresetsScreen() {
             ]}
           >
             <View style={styles.presetDetails}>
-              <GlassIllustration amountMl={preset.amountMl} compact scale={0.7} />
+              <View style={styles.smallMug}>
+                <EnamelMug amountMl={preset.amountMl} size={getGlassWidth(preset.amountMl) * 0.5} />
+              </View>
               <View style={styles.presetCopy}>
                 <Text
                   style={[
@@ -427,6 +442,8 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 12,
   },
+  mug: { height: 72, justifyContent: 'flex-end' },
+  smallMug: { alignItems: 'center', height: 50, justifyContent: 'center', width: 62 },
   editor: {
     borderWidth: 1,
     gap: 12,

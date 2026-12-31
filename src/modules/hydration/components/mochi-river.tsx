@@ -19,9 +19,11 @@ import {
 } from 'react';
 import {
   AppState,
+  Image,
   Pressable,
   StyleSheet,
   View,
+  type ImageSourcePropType,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -36,7 +38,6 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useTheme } from 'react-native-paper';
-import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { scheduleOnUI } from 'react-native-worklets';
 
 import { Text } from '@shared/components/themed-text';
@@ -46,7 +47,7 @@ import { useOpeningCovers } from '@shared/motion/opening';
 import type { AppTheme } from '@shared/theme';
 
 import { gestureAt, type MochiGesture, type MochiPose } from './mochi-rig';
-import { useSky, type Sky } from './mochi-sky';
+import { getBankLayers, useSky, type Sky } from './mochi-sky';
 import type { MochiStage, Ripple } from './mochi-stage';
 import { createRiverArt, drawRiver, getCrop, type RiverArt, type RiverImages } from './river-art';
 
@@ -266,32 +267,50 @@ const emptyPicture = (): SkPicture => {
 };
 const toHex = (color: string) => (/^#[0-9a-f]{6}$/i.test(color) ? color : '#f6f0e0');
 
-/** Flowered bank that melts the river into the surface below it. */
-export function MochiShore({ color, height = 43 }: { color?: string; height?: number }) {
-  const { colors } = useTheme<AppTheme>();
+const banks = {
+  left: {
+    day: require('../../../../assets/mochi/bank-left-day.webp'),
+    golden: require('../../../../assets/mochi/bank-left-dusk.webp'),
+    night: require('../../../../assets/mochi/bank-left-night.webp'),
+  },
+  right: {
+    day: require('../../../../assets/mochi/bank-right-day.webp'),
+    golden: require('../../../../assets/mochi/bank-right-dusk.webp'),
+    night: require('../../../../assets/mochi/bank-right-night.webp'),
+  },
+} satisfies Record<string, Record<string, ImageSourcePropType>>;
+const sides = ['left', 'right'] as const;
+
+/**
+ * The grassy bank between the river and the page. Its grass thins out a little below the river,
+ * over the page. scripts/render-river-bank.cjs paints it.
+ */
+export function MochiShore({ sky, small = false }: { sky?: Sky; small?: boolean }) {
+  const { colors, dark } = useTheme<AppTheme>();
+  const now = useSky(sky === undefined);
+  const layers = getBankLayers(sky ?? now);
+  const half = [styles.bank, small ? undefined : styles.wideBank];
   return (
-    <Svg
-      pointerEvents="none"
-      width="100%"
-      height={height}
-      style={{ position: 'absolute', bottom: -1 }}
-      viewBox="0 0 400 43"
-      preserveAspectRatio="none"
-    >
-      <Path
-        d="M0 9 Q55 26 134 21 T272 14 Q356 0 400 12 V43 H0Z"
-        fill={color ?? colors.background}
-      />
-      {[18, 361, 383].map((x, i) => (
-        <G key={x} transform={`translate(${x} ${i === 1 ? 16 : 9})`}>
-          <Path d="M0 19 Q-11 17 -13 10 Q-5 9 0 19 Q1 12 11 11 Q9 19 0 19" fill="#81a052" />
-          {[0, 60, 120].map((angle) => (
-            <Ellipse key={angle} rx="4" ry="10" transform={`rotate(${angle})`} fill="#fffdf2" />
-          ))}
-          <Circle r="3.6" fill="#eda034" />
-        </G>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shore]}>
+      {sides.map((side) => (
+        <View key={side} style={[half, { [side]: 0 }]}>
+          <View style={[styles.page, { backgroundColor: colors.background }]} />
+        </View>
       ))}
-    </Svg>
+      {sides.map((side) => (
+        <View key={side} style={[half, { [side]: 0 }, dark && styles.dimmed]}>
+          {layers.map(({ light, opacity }) => (
+            <Image
+              key={light}
+              accessible={false}
+              fadeDuration={0}
+              source={banks[side][light]}
+              style={[styles.bankPicture, { opacity }]}
+            />
+          ))}
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -478,6 +497,20 @@ export function MochiTouchable({
 }
 
 const styles = StyleSheet.create({
+  // Two halves meet in the middle. A sixth of the picture hangs over the page.
+  bank: {
+    aspectRatio: 300 / 84,
+    bottom: 0,
+    position: 'absolute',
+    transform: [{ translateY: '16.67%' }],
+    width: '64%',
+  },
+  bankPicture: { ...StyleSheet.absoluteFill, height: '100%', width: '100%' },
+  // As dark as the river above it.
+  dimmed: { filter: [{ brightness: 0.78 }] },
+  /** The page starts behind solid ground. */
+  page: { bottom: 0, left: 0, position: 'absolute', right: 0, top: '57%' },
+  wideBank: { minWidth: 300 },
   bubble: {
     padding: 13,
     borderRadius: 21,
@@ -486,5 +519,7 @@ const styles = StyleSheet.create({
   fromLeft: { borderBottomLeftRadius: 4 },
   fromRight: { borderBottomRightRadius: 4 },
   place: { zIndex: 1 },
+  // Mochi sits in the grass, not on top of it.
+  shore: { zIndex: 1 },
   speech: { color: '#27482b', fontWeight: '800', textAlign: 'center' },
 });

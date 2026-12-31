@@ -96,14 +96,6 @@ const requiredAssets = [
     type: 'png',
     width: 1280,
   },
-  {
-    height: 512,
-    maxBytes: 1024 * 1024,
-    path: 'plugins/water-reminder-widget/android/res/drawable/water_reminder_widget_mark.png',
-    requiresAlpha: true,
-    type: 'png',
-    width: 512,
-  },
 ];
 
 const readPngDimensions = (assetPath) => {

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown for a moment, until the real numbers are there. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_page" android:clipToOutline="true"
+    android:orientation="vertical">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_marginBottom="12dp" android:scaleType="centerCrop"
+            android:src="@drawable/widget_river_day" android:importantForAccessibility="no" />
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_marginBottom="16dp" android:scaleType="fitCenter"
+            android:src="@drawable/widget_mochi_hello_day" android:importantForAccessibility="no" />
+        <ImageView android:layout_width="match_parent" android:layout_height="36dp"
+            android:layout_gravity="bottom" android:scaleType="fitXY"
+            android:src="@drawable/widget_bank_small_day" android:importantForAccessibility="no" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="50dp" />
+</LinearLayout>

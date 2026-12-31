@@ -131,8 +131,7 @@ test('a clean project gets every notification resource that any plugin uses', as
           ))
           used.add(name);
 
-    // The home screen widget shares the glasses.
-    assert.ok(used.has('notification_glass_mug') && used.has('notification_mochi'));
+    assert.ok(used.has('notification_mochi'));
     assert.deepEqual(
       [...used].filter((name) => !available.has(name)),
       [],
@@ -140,4 +139,31 @@ test('a clean project gets every notification resource that any plugin uses', as
   } finally {
     fs.rmSync(project, { force: true, recursive: true });
   }
+});
+
+test('the home screen widget brings every picture, shape and color it uses', () => {
+  const plugin = path.join(
+    path.dirname(require.resolve('../package.json')),
+    'plugins/water-reminder-widget/android',
+  );
+  const files = fs
+    .readdirSync(plugin, { recursive: true })
+    .map((file) => path.join(plugin, file))
+    .filter((file) => fs.statSync(file).isFile());
+  const available = new Set(files.map((file) => path.basename(file).split('.')[0]));
+  const used = new Set();
+  for (const file of files.filter((name) => /\.(kt|xml)$/.test(name))) {
+    const source = fs.readFileSync(file, 'utf8');
+    if (path.basename(path.dirname(file)).startsWith('values'))
+      for (const [, name] of source.matchAll(/name="(\w+)"/g)) available.add(name);
+    for (const [, name] of source.matchAll(
+      /(?:(?<!android\.)R\.(?:drawable|layout|color)\.|@(?:drawable|layout|color)\/)(\w+)/g,
+    ))
+      used.add(name);
+  }
+  assert.ok(used.has('widget_river_night') && used.has('widget_mug_jug'));
+  assert.deepEqual(
+    [...used].filter((name) => !available.has(name)),
+    [],
+  );
 });

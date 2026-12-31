@@ -154,7 +154,7 @@ export function MochiHero({
           />
         </BubblePlace>
       </View>
-      <MochiShore />
+      <MochiShore sky={sky} />
     </View>
   );
 }

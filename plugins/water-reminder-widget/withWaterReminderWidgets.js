@@ -70,6 +70,11 @@ const copyTemplateDirectory = ({ packageName, projectRoot }) => {
     }
   };
 
+  // Shapes of the earlier design. A leftover copy would use a color that is gone.
+  for (const retired of ['background.xml', 'button.xml', 'progress.xml', 'mark.png'])
+    fs.rmSync(path.join(destinationRoot, 'res/drawable', `water_reminder_widget_${retired}`), {
+      force: true,
+    });
   copyRecursive(path.join(sourceRoot, 'res'), path.join(destinationRoot, 'res'));
   copyRecursive(
     path.join(sourceRoot, 'java'),

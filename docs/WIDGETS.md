@@ -106,8 +106,9 @@ Before live sync reloads entries after a native widget action or foreground tran
 
 - Keep widgets glanceable.
 - Prefer progress and one-tap logging over dense information.
-- Use the native vector Water Reminder mark from the config-plugin template as the widget brand cue.
-- Compact layouts may show only the brand mark; medium and expanded layouts may show the mark plus title or calm completion copy.
+- Mochi at the river is the brand cue. The river, Mochi, the grass and the mugs are pictures drawn by the app's own code: run `node scripts/render-widget-art.cjs` after changing any of them.
+- The light follows the clock (day, dusk, night) and Mochi follows the day: waving before the first drink, cheering at the goal, asleep from 22:00 to 5:00. Android redraws a widget about every 30 minutes, so changes of light can come a little late.
+- Text grows with the phone's font size up to 1.2 times, so the buttons stay inside the widget.
 - Do not add social, streak-pressure, medical, advertising, or account concepts.
 - Do not require network connectivity.
 - Do not expose raw health data beyond the user's own local hydration progress.
@@ -132,11 +133,12 @@ Provider metadata must include:
 - `targetCellHeight="2"`
 - `widgetCategory="home_screen"`
 
-The Glance layout reads `LocalSize.current` and adapts:
+The widget uses `SizeMode.Exact`, reads `LocalSize.current` and adapts:
 
-- Compact: default 2x2 layout with brand, consumed amount, progress, and primary quick-add.
-- Medium: widened layout with larger amount treatment, remaining amount, and additional quick-add.
-- Expanded: widened and taller layout with streak/reminder context and the full quick-add set.
+- Compact (narrower than 250dp): Mochi at the river, consumed amount, progress, and primary quick-add. A taller slot adds the percentage and a full-width button.
+- Medium (250dp or wider): the river fills the widget, with a panel for the amount, progress, remaining amount, and two quick-adds (three when very wide).
+- Expanded (also 270dp or taller): Mochi with a speech bubble above the amount, progress, and three quick-adds.
+- Before setup, or without Plus: Mochi with an invitation. It opens the app before setup and the Plus page after it.
 
 ## Development Workflow
 

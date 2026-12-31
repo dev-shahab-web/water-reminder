@@ -274,7 +274,7 @@ export function MochiHome({ summary, unit, feedback, reminder, onSettings }: Pro
             </Pressable>
           </BubblePlace>
         </View>
-        <MochiShore />
+        <MochiShore sky={sky} />
       </View>
       {chat && (
         <Animated.View
@@ -313,6 +313,7 @@ export function MochiHome({ summary, unit, feedback, reminder, onSettings }: Pro
         accessibilityRole="progressbar"
         accessibilityLabel={`Today's hydration. ${amount(totalAmount)} logged. ${complete ? 'Daily goal complete.' : amount(remainingAmount) + ' remaining.'}`}
         accessibilityValue={{ min: 0, max: 100, now: progress }}
+        style={styles.progress}
       >
         <View style={styles.row}>
           <Text style={[styles.total, { color: colors.onSurface }]}>
@@ -361,6 +362,7 @@ const styles = StyleSheet.create({
   hint: { fontWeight: '600', fontSize: 12, color: '#735038', marginTop: 5, textAlign: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   choice: { flexGrow: 1, minHeight: 48, justifyContent: 'center', padding: 8, borderRadius: 16 },
+  progress: { marginTop: 8 },
   total: { fontSize: 44, fontWeight: '900', letterSpacing: -1.4 },
   goal: { fontSize: 19, fontWeight: '700' },
   track: { height: 21, borderRadius: 12, overflow: 'hidden', marginTop: 4 },

@@ -118,11 +118,11 @@ export function MochiSheet({
               <View
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
-                style={[styles.header, { height: otter + 14 }]}
+                style={[styles.header, { height: otter + 24 }]}
               >
                 <RiverBackdrop />
                 <MochiOtter motion={!reduceMotion} pose={pose} size={otter} />
-                <MochiShore height={30} />
+                <MochiShore small />
               </View>
               <ScrollView
                 bounces={false}
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   centerCard: { borderRadius: 32, maxWidth: 420 },
   content: { gap: 12, paddingBottom: 16, paddingHorizontal: 20, paddingTop: 6 },
   half: { flex: 1 },
-  header: { alignItems: 'center', flexShrink: 0, justifyContent: 'flex-end', paddingBottom: 10 },
+  header: { alignItems: 'center', flexShrink: 0, justifyContent: 'flex-end', paddingBottom: 20 },
   pill: { borderRadius: 28, minHeight: 54 },
   root: { flex: 1 },
   row: { flexDirection: 'row', gap: 10 },

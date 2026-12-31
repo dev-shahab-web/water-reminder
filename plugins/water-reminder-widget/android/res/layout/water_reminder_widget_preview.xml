@@ -1,28 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/water_reminder_widget_background"
-    android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="Today's water" android:textColor="@color/widget_secondary"
-        android:textSize="12sp" android:textStyle="bold" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp">
-        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-            android:orientation="vertical">
+    android:background="@drawable/widget_page" android:clipToOutline="true"
+    android:orientation="vertical">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_marginBottom="12dp" android:scaleType="centerCrop"
+            android:src="@drawable/widget_river_day" android:importantForAccessibility="no" />
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:layout_marginBottom="16dp" android:scaleType="fitCenter"
+            android:src="@drawable/widget_mochi_hello_day" android:importantForAccessibility="no" />
+        <ImageView android:layout_width="match_parent" android:layout_height="36dp"
+            android:layout_gravity="bottom" android:scaleType="fitXY"
+            android:src="@drawable/widget_bank_small_day" android:importantForAccessibility="no" />
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="50dp"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="14dp" android:paddingEnd="12dp" android:paddingBottom="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="750 ml" android:textColor="@color/widget_ink" android:textSize="24sp" android:textStyle="bold" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="38% of 2 L" android:textColor="@color/widget_secondary" android:textSize="11sp" />
+                android:maxLines="1" android:text="750 ml" android:textColor="@color/widget_ink"
+                android:textSize="18sp" android:textStyle="bold" />
+            <ProgressBar style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent" android:layout_height="7dp"
+                android:max="100" android:progress="38" android:progressTint="#5098AA" />
         </LinearLayout>
-        <ImageView android:layout_width="48dp" android:layout_height="48dp"
-            android:src="@drawable/notification_glass_tumbler" android:importantForAccessibility="no" />
+        <TextView android:layout_width="60dp" android:layout_height="38dp"
+            android:layout_marginStart="8dp" android:background="@drawable/widget_button"
+            android:gravity="center" android:text="+250" android:textColor="@color/widget_on_accent"
+            android:textSize="13sp" android:textStyle="bold" />
     </LinearLayout>
-    <ImageView android:layout_width="match_parent" android:layout_height="4dp"
-        android:layout_marginTop="8dp" android:background="@drawable/water_reminder_widget_progress"
-        android:importantForAccessibility="no" />
-    <TextView android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="10dp"
-        android:background="@drawable/water_reminder_widget_button" android:gravity="center"
-        android:text="+250 ml" android:textColor="@color/widget_on_accent"
-        android:textSize="12sp" android:textStyle="bold" />
 </LinearLayout>
