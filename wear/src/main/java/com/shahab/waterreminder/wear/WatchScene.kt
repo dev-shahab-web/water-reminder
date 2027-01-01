@@ -41,11 +41,23 @@ enum class Mood(private val day: Int, private val dark: Int) {
     fun picture(light: Light) = if (light == Light.NIGHT) dark else day
 
     companion object {
+        private const val WAKES = 5
+        private const val SLEEPS = 22
+
         fun of(total: Int, goal: Int, time: LocalTime) = when {
             goal in 1..total -> JOY
-            time.hour >= 22 || time.hour < 5 -> SLEEP
+            time.hour >= SLEEPS || time.hour < WAKES -> SLEEP
             total == 0 -> WAVE
             else -> HELLO
+        }
+
+        /** The moments between `from` and `to` when Mochi wakes up or falls asleep. */
+        fun changes(from: Long, to: Long, zone: ZoneId): List<Long> {
+            val first = Instant.ofEpochMilli(from).atZone(zone).toLocalDate()
+            val last = Instant.ofEpochMilli(to).atZone(zone).toLocalDate()
+            return generateSequence(first) { it.plusDays(1) }.takeWhile { it <= last }
+                .flatMap { day -> sequenceOf(WAKES, SLEEPS).map { day.atTime(it, 0).atZone(zone).toInstant().toEpochMilli() } }
+                .filter { it > from && it < to }.toList()
         }
     }
 }

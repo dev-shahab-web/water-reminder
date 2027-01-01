@@ -22,13 +22,15 @@ try {
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error('Wear OS release build failed.');
   const apk = path.join(root, 'wear/build/outputs/apk/release/wear-release.apk');
-  const apkanalyzer = path.join(sdk, 'cmdline-tools/latest/bin/apkanalyzer');
-  const manifest = execFileSync(apkanalyzer, ['manifest', 'print', apk], { encoding: 'utf8' });
+  const aapt2 = path.join(sdk, 'build-tools/36.0.0/aapt2');
+  const dump = (...args) => execFileSync(aapt2, ['dump', ...args], { encoding: 'utf8' });
+  const badging = dump('badging', apk);
+  const manifest = dump('xmltree', '--file', 'AndroidManifest.xml', apk);
   const expected = 'com.shahab.waterreminder' + (validation ? '.syncvalidation' : '');
   if (
-    !manifest.includes(`package="${expected}"`) ||
+    !badging.includes(`package: name='${expected}'`) ||
     manifest.includes('DebugFixtureActivity') ||
-    manifest.includes('android:debuggable="true"')
+    badging.includes('application-debuggable')
   )
     throw new Error('Wear release identity/debug isolation check failed.');
   const signingTool = path.join(sdk, 'build-tools/36.0.0/apksigner');
