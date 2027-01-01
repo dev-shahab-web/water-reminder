@@ -4,5 +4,6 @@ dist
 coverage
 ios
 android
+wear/build
 *.lock
 PROJECT_CONTEXT.md

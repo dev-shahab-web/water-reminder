@@ -40,7 +40,9 @@ export function PaywallScreen() {
         ? { pathname: '/premium-settings', params: { previewTheme } }
         : '/premium-settings',
     );
-  const { fontScale, width } = useWindowDimensions();
+  const { fontScale, height, width } = useWindowDimensions();
+  // On a sideways phone the buttons would cover the plans, so they scroll along.
+  const short = height < 520;
   const compact = fontScale <= 1.2 && width < 600;
   const { products, status, access, pending } = useAppSelector((state) => state.premium);
   const [selection, setSelected] = useState<PremiumPlanId>(premiumConfig.defaultPlan);
@@ -108,6 +110,76 @@ export function PaywallScreen() {
       showDialog('Link unavailable', 'Please try again later.');
     }
   };
+
+  const footer = (
+    <View style={styles.footer}>
+      <Pressable
+        testID="premium-continue"
+        accessibilityRole="button"
+        accessibilityLabel={
+          active
+            ? 'Explore premium features'
+            : trialDays
+              ? `Start ${trialDays}-day free trial. ${getBillingDisclosure(selected, products)}`
+              : `Continue with ${selected === 'lifetime' ? 'one-time purchase' : selected} plan`
+        }
+        accessibilityState={{
+          disabled: !active && (!canBuy || busy !== null),
+          busy: busy === 'purchase',
+        }}
+        disabled={!active && (!canBuy || busy !== null)}
+        onPress={() => (active ? explorePlus() : void perform('purchase'))}
+        style={({ pressed }) => [
+          styles.cta,
+          !active && (!canBuy || busy !== null) && styles.disabledCta,
+          pressed && styles.pressed,
+        ]}
+      >
+        {busy === 'purchase' ? (
+          <ActivityIndicator color={colors.onAccent} />
+        ) : (
+          <>
+            <Text style={styles.ctaText}>
+              {active
+                ? 'Explore Plus'
+                : trialDays
+                  ? `Start ${trialDays}-day free trial`
+                  : `Get ${selected === 'lifetime' ? 'lifetime' : selected} Plus`}
+            </Text>
+            <Icon source="arrow-right" color={colors.onAccent} size={21} />
+          </>
+        )}
+      </Pressable>
+      {!active && <Text style={styles.disclosure}>{getBillingDisclosure(selected, products)}</Text>}
+      <View style={styles.links}>
+        <Pressable
+          accessibilityRole="button"
+          disabled={busy !== null || !isBillingConfigured()}
+          accessibilityState={{ disabled: busy !== null || !isBillingConfigured() }}
+          onPress={() => void perform('restore')}
+          style={styles.linkButton}
+        >
+          <Text style={[styles.link, !isBillingConfigured() && styles.unavailable]}>
+            {busy === 'restore' ? 'Restoring…' : 'Restore purchases'}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void openLegal('terms')}
+          style={styles.linkButton}
+        >
+          <Text style={styles.link}>Terms</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void openLegal('privacy')}
+          style={styles.linkButton}
+        >
+          <Text style={styles.link}>Privacy</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
 
   return (
     <SafeAreaView testID="premium-paywall" style={styles.screen}>
@@ -247,76 +319,9 @@ export function PaywallScreen() {
         >
           <Text style={styles.link}>App news & offers at Lumarc Studio ↗</Text>
         </Pressable>
+        {short && footer}
       </ScrollView>
-      <View style={styles.footer}>
-        <Pressable
-          testID="premium-continue"
-          accessibilityRole="button"
-          accessibilityLabel={
-            active
-              ? 'Explore premium features'
-              : trialDays
-                ? `Start ${trialDays}-day free trial. ${getBillingDisclosure(selected, products)}`
-                : `Continue with ${selected === 'lifetime' ? 'one-time purchase' : selected} plan`
-          }
-          accessibilityState={{
-            disabled: !active && (!canBuy || busy !== null),
-            busy: busy === 'purchase',
-          }}
-          disabled={!active && (!canBuy || busy !== null)}
-          onPress={() => (active ? explorePlus() : void perform('purchase'))}
-          style={({ pressed }) => [
-            styles.cta,
-            !active && (!canBuy || busy !== null) && styles.disabledCta,
-            pressed && styles.pressed,
-          ]}
-        >
-          {busy === 'purchase' ? (
-            <ActivityIndicator color={colors.onAccent} />
-          ) : (
-            <>
-              <Text style={styles.ctaText}>
-                {active
-                  ? 'Explore Plus'
-                  : trialDays
-                    ? `Start ${trialDays}-day free trial`
-                    : `Get ${selected === 'lifetime' ? 'lifetime' : selected} Plus`}
-              </Text>
-              <Icon source="arrow-right" color={colors.onAccent} size={21} />
-            </>
-          )}
-        </Pressable>
-        {!active && (
-          <Text style={styles.disclosure}>{getBillingDisclosure(selected, products)}</Text>
-        )}
-        <View style={styles.links}>
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy !== null || !isBillingConfigured()}
-            accessibilityState={{ disabled: busy !== null || !isBillingConfigured() }}
-            onPress={() => void perform('restore')}
-            style={styles.linkButton}
-          >
-            <Text style={[styles.link, !isBillingConfigured() && styles.unavailable]}>
-              {busy === 'restore' ? 'Restoring…' : 'Restore purchases'}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void openLegal('terms')}
-            style={styles.linkButton}
-          >
-            <Text style={styles.link}>Terms</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void openLegal('privacy')}
-            style={styles.linkButton}
-          >
-            <Text style={styles.link}>Privacy</Text>
-          </Pressable>
-        </View>
-      </View>
+      {!short && footer}
     </SafeAreaView>
   );
 }

@@ -150,6 +150,21 @@ describe('notification service infrastructure', () => {
     expect(mockAddNotificationReceivedListener).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    { expected: true, sound: 'custom' },
+    { expected: true, sound: 'default' },
+    { expected: false, sound: null },
+  ])('with the app open, sound $sound plays: $expected', async ({ expected, sound }) => {
+    await initializeNotificationInfrastructure();
+    const handler = mockSetNotificationHandler.mock.calls[0]?.[0] as {
+      handleNotification: (notification: unknown) => Promise<unknown>;
+    };
+
+    await expect(
+      handler.handleNotification({ request: { content: { sound } } }),
+    ).resolves.toMatchObject({ shouldPlaySound: expected, shouldShowBanner: true });
+  });
+
   it('handles category registration failures without throwing', async () => {
     mockSetNotificationCategoryAsync.mockRejectedValueOnce(new Error('category unavailable'));
 

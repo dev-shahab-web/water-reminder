@@ -25,6 +25,11 @@ export type NotificationRegistrationStatus = {
   status: Notifications.PermissionStatus;
 };
 
+export type NotificationPermissionRequestResult = NotificationRegistrationStatus & {
+  /** Android stays silent when asked, so only its settings can turn notifications on. */
+  needsSettings: boolean;
+};
+
 export type LocalNotificationRequest = {
   androidChannelId?: HydrationReminderChannelId;
   body: string;
@@ -54,25 +59,24 @@ export type PresentedLocalNotification = {
   identifier: string;
 };
 
-export const requestNotificationPermissions = async (): Promise<NotificationRegistrationStatus> => {
-  const existingPermissions = await Notifications.getPermissionsAsync();
+export const requestNotificationPermissions =
+  async (): Promise<NotificationPermissionRequestResult> => {
+    const existing = await Notifications.getPermissionsAsync();
 
-  if (existingPermissions.granted || !existingPermissions.canAskAgain) {
+    // `canAskAgain` is also false after the question was closed without an answer or the app was
+    // restored from a backup, although Android would still show it. So always ask: when Android
+    // really refuses, it answers at once without showing anything.
+    const { canAskAgain, granted, status } = existing.granted
+      ? existing
+      : await Notifications.requestPermissionsAsync();
+
     return {
-      canAskAgain: existingPermissions.canAskAgain,
-      granted: existingPermissions.granted,
-      status: existingPermissions.status,
+      canAskAgain,
+      granted,
+      needsSettings: !granted && !existing.canAskAgain && !canAskAgain,
+      status,
     };
-  }
-
-  const requestedPermissions = await Notifications.requestPermissionsAsync();
-
-  return {
-    canAskAgain: requestedPermissions.canAskAgain,
-    granted: requestedPermissions.granted,
-    status: requestedPermissions.status,
   };
-};
 
 export const getNotificationRegistrationStatus =
   async (): Promise<NotificationRegistrationStatus> => {
@@ -97,7 +101,9 @@ let receivedTraceSubscription: Notifications.Subscription | undefined;
 export const initializeNotificationInfrastructure = async (): Promise<void> => {
   Notifications.setNotificationHandler({
     handleNotification: async (notification) => ({
-      shouldPlaySound: notification.request.content.sound === 'default',
+      // Android reports the default sound as 'custom'. A reminder marked silent here also
+      // loses its pop-up while the app is open.
+      shouldPlaySound: notification.request.content.sound !== null,
       shouldSetBadge: false,
       shouldShowBanner: true,
       shouldShowList: true,
@@ -333,6 +339,10 @@ export const addNotificationResponseListener = (
     },
   };
 };
+
+/** Whether a tap on a notification opened the app. */
+export const hasNotificationResponse = async (): Promise<boolean> =>
+  (await Notifications.getLastNotificationResponseAsync()) !== null;
 
 export const isDefaultNotificationAction = (actionIdentifier: string): boolean => {
   return actionIdentifier === DEFAULT_NOTIFICATION_ACTION;

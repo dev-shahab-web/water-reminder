@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 
@@ -9,6 +9,7 @@ import {
   getMeasurementValue,
 } from '@modules/settings/utils/settings-options';
 import { EnamelMug, MaterialCommunityIcon } from '@shared/components';
+import { usePageWidth } from '@shared/hooks/use-page-width';
 import { getMugShape, getMugWidth } from '@shared/components/mug-shape';
 import { AnimatedPressableScale } from '@shared/motion';
 import type { AppTheme } from '@shared/theme';
@@ -29,7 +30,7 @@ export const QuickAddButton = memo(function QuickAddButton({
   onPress,
   variant,
 }: QuickAddButtonProps) {
-  const { width } = useWindowDimensions();
+  const pageWidth = usePageWidth();
   const theme = useTheme<AppTheme>();
   const isAddCard = variant.type === 'add';
   const amountLabel =
@@ -52,7 +53,7 @@ export const QuickAddButton = memo(function QuickAddButton({
       style={({ pressed }) => [
         styles.button,
         {
-          minWidth: Math.max(90, (Math.min(width, 560) - 56) / 3),
+          minWidth: Math.max(90, (pageWidth - 56) / 3),
           borderRadius: theme.app.radius.md,
           borderBottomWidth: 3,
           borderColor: theme.app.colors.borderSubtle,

@@ -175,7 +175,9 @@ export const useSettings = () => {
       const didSchedule = await sendTestReminderNotification();
       setStatusMessage(
         didSchedule
-          ? 'Test reminder scheduled.'
+          ? reminders.preferences.mode === 'active'
+            ? 'On its way. It pops up in a few seconds.'
+            : 'On its way. Gentle reminders are silent: swipe down from the top to see it.'
           : 'Test reminder could not be scheduled right now.',
       );
     } catch (error) {
@@ -185,7 +187,7 @@ export const useSettings = () => {
     } finally {
       setIsBusy(false);
     }
-  }, []);
+  }, [reminders.preferences.mode]);
 
   return {
     appInformation: getAppInformation(),

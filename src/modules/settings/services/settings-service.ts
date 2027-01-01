@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 
 import { loadReminderPreferences } from '@modules/reminders/services/reminder-engine';
+import { offerNotificationSettings } from '@modules/reminders/services/notification-settings-dialog';
 import { scheduleTestReminderNotification } from '@modules/reminders/services/reminder-test-notification-service';
 import { setTelemetryEnabled, trackEvent } from '@platform/telemetry';
 import {
@@ -82,7 +83,8 @@ export const sendTestReminderNotification = async (): Promise<boolean> => {
   await initializeNotificationInfrastructure();
   const permission = await requestNotificationPermissions();
   if (!permission.granted) {
-    throw new Error('Allow Water Reminder notifications in Android settings, then try again.');
+    if (permission.needsSettings) offerNotificationSettings();
+    throw new Error('Allow notifications for Water Reminder, then try again.');
   }
   return scheduleTestReminderNotification({
     preferences: loadReminderPreferences(),

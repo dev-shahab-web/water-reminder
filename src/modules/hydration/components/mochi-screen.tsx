@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,6 +20,9 @@ import {
   MochiTouchable,
   RiverBackdrop,
   RiverTouch,
+  RiverWide,
+  useMochiSize,
+  useRiverReach,
   useHeroVisibility,
   useMotion,
 } from './mochi-river';
@@ -55,9 +58,9 @@ export function MochiHero({
   const { colors, app } = useTheme<AppTheme>();
   const screen = useMotion();
   const motion = given ?? screen.motion;
-  const { width } = useWindowDimensions();
+  const reach = useRiverReach();
   const insets = useSafeAreaInsets();
-  const otter = Math.round(Math.min(width, 560) * (size === 'regular' ? 0.46 : 0.37));
+  const otter = useMochiSize(size === 'regular' ? 0.46 : 0.37);
   const [touch, setTouch] = useState<{ count: number; cue: MochiCue; message: string }>();
   const [span, setSpan] = useState(0);
   const travel = Math.max(0, span - otter - 16);
@@ -77,7 +80,7 @@ export function MochiHero({
     });
   const onRiver = (x: number) => {
     if (touch) return;
-    const to = x > span / 2 ? 1 : 0;
+    const to = x - reach > span / 2 ? 1 : 0;
     const walks = pose !== 'rest' && to !== stage.side;
     setTouch({
       count: 0,
@@ -97,8 +100,10 @@ export function MochiHero({
         paddingTop: insets.top,
       }}
     >
-      <RiverBackdrop motion={motion} ripple={stage.ripple} sky={sky} statusBar={insets.top} />
-      <RiverTouch onTouch={onRiver} ripple={stage.ripple} />
+      <RiverWide>
+        <RiverBackdrop motion={motion} ripple={stage.ripple} sky={sky} statusBar={insets.top} />
+        <RiverTouch onTouch={onRiver} ripple={stage.ripple} />
+      </RiverWide>
       {title !== undefined && (
         <View style={styles.titleRow}>
           {onBack && (
@@ -154,7 +159,9 @@ export function MochiHero({
           />
         </BubblePlace>
       </View>
-      <MochiShore />
+      <RiverWide front>
+        <MochiShore sky={sky} />
+      </RiverWide>
     </View>
   );
 }
@@ -218,14 +225,7 @@ const styles = StyleSheet.create({
   bubble: { flex: 1, alignSelf: 'center', marginLeft: 2, marginRight: 16, marginBottom: 34 },
   round: { borderRadius: 26 },
   scene: { flexDirection: 'row', alignItems: 'center', paddingBottom: 27, paddingLeft: 8 },
-  screen: {
-    alignSelf: 'center',
-    gap: 20,
-    maxWidth: 640,
-    paddingHorizontal: 16,
-    paddingTop: 0,
-    width: '100%',
-  },
+  screen: { gap: 20, paddingHorizontal: 16, paddingTop: 0 },
   title: { fontWeight: '900', fontSize: 24, letterSpacing: -0.6 },
   titlePlate: { borderRadius: 24, flexShrink: 1, paddingHorizontal: 16, paddingVertical: 6 },
   titleRow: {

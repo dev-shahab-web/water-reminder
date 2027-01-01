@@ -121,17 +121,13 @@ Routes:
 /statistics
 /settings
 /onboarding
-/onboarding/goal
-/onboarding/reminders
 ```
 
 Primary flows:
 
 ```txt
 First launch
--> /onboarding
--> /onboarding/goal
--> /onboarding/reminders
+-> /onboarding (hello, daily goal, reminders, first sip)
 -> /
 
 Returning user
@@ -773,7 +769,7 @@ Reminder rules:
 - Active mode uses system-default sound and default importance.
 - Active mode applies the vibration default once, then preserves explicit user changes.
 - Snooze is one-off and never mutates the base schedule.
-- Snoozed reminders use the current effective mode channel: Gentle uses `hydration-gentle-v1`; Active uses `hydration-active-v1`.
+- Snoozed reminders use the current effective mode channel: Gentle uses `hydration-gentle-v1`; Active uses `hydration-active-v2`.
 - Test reminders use `source: test`, a stable `hydration-reminder-test` identifier, and the current effective reminder mode channel.
 - Vibration and Enable Snooze are controlled preferences with one switch handler each. Schedule reconciliation may update schedule-owned fields, but it must not overwrite these UI-owned booleans from stale async results.
 - Notification action data uses versioned metadata and never includes hydration amounts, schedules, goals, Health Connect identifiers, or user identifiers.

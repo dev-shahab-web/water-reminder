@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/branding/github/github-banner.png" alt="Water Reminder brand banner with a calm teal water-drop identity" width="900" />
+  <img src="./assets/branding/github/github-banner.png" alt="Mochi the otter waving from a river bank, next to the words Water Reminder: drink water with Mochi, one calm sip at a time" width="900" />
 </p>
 
 # Water Reminder
@@ -11,7 +11,7 @@ Hydration records and Health Connect data are stored locally and are never inclu
 ## Product Highlights
 
 - Fast quick-add and custom hydration logging.
-- Calm Home dashboard with gravity-responsive water that tilts, ripples, and settles.
+- Mochi, an otter by a river that follows the clock, who drinks and cheers along.
 - Local reminder engine with pause and quiet-hour behavior.
 - History and statistics.
 - Android home-screen widget with quick actions.

@@ -11,11 +11,7 @@ import {
 } from '@platform/notifications/notification-actions';
 
 import type { ReminderMode, ReminderSoundPreference } from '../types';
-import {
-  reminderNotificationTitle,
-  resolveReminderCopy,
-  type ReminderCopyKey,
-} from '../utils/reminder-copy';
+import { resolveReminderCopy, type ReminderCopyKey } from '../utils/reminder-copy';
 
 export type ReminderNotificationSource = ReminderNotificationData['source'];
 
@@ -58,12 +54,13 @@ export const buildReminderNotificationContent = ({
   const effectiveSound = getEffectiveSound({ mode, sound });
   const isAudibleReminder = effectiveSound.type !== 'silent';
   const shouldVibrate = mode === 'active' && isAudibleReminder && vibrationEnabled;
+  const copy = resolveReminderCopy(copyKey);
   const sanitizedOccurrenceId =
     occurrenceId === undefined || occurrenceId.length === 0 ? undefined : occurrenceId;
 
   return {
     androidChannelId: getReminderChannelId({ mode, sound: effectiveSound }),
-    body: `${resolveReminderCopy(copyKey)} Your ${glass.amountLabel} glass is ready.`,
+    body: `${copy.message} Your ${glass.amountLabel} mug is ready.`,
     categoryIdentifier: snoozeEnabled
       ? REMINDER_NOTIFICATION_CATEGORY
       : REMINDER_NOTIFICATION_CATEGORY_WITHOUT_SNOOZE,
@@ -71,12 +68,13 @@ export const buildReminderNotificationContent = ({
     data: {
       ...buildReminderNotificationData({ occurrenceId: sanitizedOccurrenceId, source }),
       ...glass,
+      message: copy.message,
       presentationVersion: 1,
       snoozeEnabled,
       snoozeMinutes: defaultSnoozeMinutes,
     },
     sound: isAudibleReminder ? 'default' : false,
-    title: reminderNotificationTitle,
+    title: copy.title,
     ...(shouldVibrate ? { vibrate: [...activeReminderVibrationPattern] } : {}),
   };
 };

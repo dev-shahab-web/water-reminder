@@ -31,12 +31,12 @@ import type {
 const intervalOptions: ReminderIntervalMinutes[] = [30, 60, 90, 120, 180];
 const modeOptions: { description: string; label: string; value: ReminderMode }[] = [
   {
-    description: 'Quiet reminders that stay out of your way.',
+    description: 'Silent. Waits in your notifications, without a pop-up.',
     label: 'Gentle',
     value: 'gentle',
   },
   {
-    description: 'Sound and vibration when you need a stronger nudge.',
+    description: 'Pops up with sound and vibration.',
     label: 'Active',
     value: 'active',
   },
@@ -154,8 +154,8 @@ export const ReminderCard = memo(function ReminderCard({
       )}
 
       <PrimaryButton
-        icon={enabled ? 'bell-off-outline' : 'bell-outline'}
-        label={enabled ? 'Turn reminders off' : 'Enable reminders'}
+        icon={enabled && status !== 'blocked' ? 'bell-off-outline' : 'bell-outline'}
+        label={enabled && status !== 'blocked' ? 'Turn reminders off' : 'Enable reminders'}
         onPress={onToggleEnabled}
       />
 

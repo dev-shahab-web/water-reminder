@@ -1,16 +1,40 @@
+/* The colors of the app: src/modules/hydration/components/mochi-theme.tsx */
+@font-face {
+  font-display: swap;
+  font-family: Nunito;
+  font-weight: 400;
+  src: url('./assets/nunito-regular.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Nunito;
+  font-weight: 600;
+  src: url('./assets/nunito-semibold.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Nunito;
+  font-weight: 800;
+  src: url('./assets/nunito-bold.woff2') format('woff2');
+}
+
 :root {
   color-scheme: light;
-  --background: #f7fbf8;
-  --surface: #ffffff;
-  --surface-soft: #eef8f5;
-  --border: #dff1ec;
-  --text: #101816;
-  --text-muted: #52685f;
-  --primary: #007a8a;
-  --primary-soft: #d8f3ef;
-  --accent: #4e7b68;
-  --focus: #1ea79b;
-  --shadow: 0 18px 50px rgba(0, 122, 138, 0.12);
+  --paper: #fff4df;
+  --card: #fffaf0;
+  --sand: #f8e8cc;
+  --ink: #233f2d;
+  --soft-ink: #5c4c38;
+  --leaf: #315c3a;
+  --on-leaf: #fffaf0;
+  --pale: #e2ebc9;
+  --water: #5098aa;
+  --night: #17231d;
+  --night-ink: #fff0cd;
+  --side: clamp(1.25rem, 5vw, 5rem);
+  /* The grass picture keeps its proportions; its fade starts 57% down. */
+  --grass: max(15.75vw, 8.86rem);
+  --out: cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 * {
@@ -19,218 +43,134 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 1.5rem;
 }
 
 body {
-  background:
-    radial-gradient(circle at top left, rgba(141, 221, 211, 0.26), transparent 34rem),
-    linear-gradient(180deg, #f7fbf8 0%, #eef8f5 100%);
-  color: var(--text);
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  line-height: 1.65;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Nunito, ui-rounded, system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
   margin: 0;
-  min-height: 100vh;
+  overflow-x: clip;
+}
+
+img {
+  display: block;
+  height: auto;
+  max-width: 100%;
 }
 
 a {
-  color: var(--primary);
-  font-weight: 700;
+  color: var(--leaf);
+  font-weight: 600;
+  overflow-wrap: anywhere;
   text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.2em;
+  transition: color 160ms;
 }
 
 a:hover {
-  color: #075f68;
+  color: #1f4427;
+  text-decoration-thickness: 0.14em;
 }
 
 a:focus-visible,
 button:focus-visible {
-  border-radius: 0.35rem;
-  outline: 3px solid var(--focus);
-  outline-offset: 4px;
+  border-radius: 0.5rem;
+  outline: 3px solid var(--water);
+  outline-offset: 3px;
 }
 
-.site-header {
-  padding: 1.25rem;
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
 }
 
+h1 {
+  font-size: clamp(2.35rem, 5vw, 4.25rem);
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: clamp(1.95rem, 4.4vw, 3.5rem);
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0.9rem 0 0;
+}
+
+.lede {
+  font-size: clamp(1.125rem, 1.6vw, 1.3rem);
+  line-height: 1.5;
+  max-width: 34rem;
+}
+
+/* Header */
 .nav {
   align-items: center;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
   justify-content: space-between;
-  margin: 0 auto;
-  max-width: 68rem;
+  padding: 1rem var(--side);
 }
 
 .brand {
   align-items: center;
-  color: var(--text);
+  color: var(--ink);
   display: inline-flex;
   gap: 0.75rem;
   text-decoration: none;
 }
 
 .brand-mark {
-  align-items: center;
-  background: var(--primary-soft);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--primary);
-  display: inline-flex;
-  font-size: 1.2rem;
   height: 2.75rem;
-  justify-content: center;
   width: 2.75rem;
 }
 
 .brand-text {
   display: grid;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .brand-title {
-  font-size: 1rem;
+  font-size: 1.15rem;
   font-weight: 800;
 }
 
 .brand-subtitle {
-  color: var(--text-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
+  color: var(--soft-ink);
+  font-size: 0.95rem;
 }
 
 .nav-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: flex-end;
+  gap: 0.25rem 1.5rem;
 }
 
 .nav-links a {
-  color: var(--text-muted);
-  font-size: 0.95rem;
+  align-items: center;
+  color: var(--ink);
+  display: inline-flex;
+  min-height: 2.75rem;
   text-decoration: none;
 }
 
 .nav-links a:hover {
-  color: var(--primary);
-}
-
-main {
-  margin: 0 auto;
-  max-width: 68rem;
-  padding: 2rem 1.25rem 4rem;
-}
-
-.hero {
-  display: grid;
-  gap: 1.25rem;
-  padding: 3rem 0 2rem;
-}
-
-.eyebrow {
-  color: var(--primary);
-  font-size: 0.84rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-h1,
-h2,
-h3 {
-  line-height: 1.16;
-  margin: 0;
-}
-
-h1 {
-  font-size: clamp(2.25rem, 8vw, 4.75rem);
-  letter-spacing: -0.03em;
-  max-width: 13ch;
-}
-
-h2 {
-  font-size: clamp(1.55rem, 4vw, 2.3rem);
-  margin-top: 2rem;
-}
-
-h3 {
-  font-size: 1.1rem;
-  margin-top: 1.5rem;
-}
-
-p {
-  margin: 0.85rem 0 0;
-}
-
-.lede {
-  color: var(--text-muted);
-  font-size: clamp(1.05rem, 2.5vw, 1.3rem);
-  max-width: 48rem;
-}
-
-.card-grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 2rem;
-}
-
-.card,
-.policy-card {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  box-shadow: var(--shadow);
-  padding: 1.25rem;
-}
-
-.card h2,
-.card h3 {
-  margin-top: 0;
-}
-
-.policy-card {
-  margin-top: 1rem;
-}
-
-.policy-meta {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  margin-top: 0.5rem;
-}
-
-.toc {
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  margin: 2rem 0;
-  padding: 1rem 1.25rem;
-}
-
-.toc ol {
-  columns: 2;
-  margin: 0.75rem 0 0;
-  padding-left: 1.25rem;
-}
-
-ul,
-ol {
-  padding-left: 1.25rem;
-}
-
-li + li {
-  margin-top: 0.45rem;
-}
-
-.notice {
-  background: #d8f3ef;
-  border-left: 5px solid var(--primary);
-  border-radius: 0.85rem;
-  margin-top: 1.25rem;
-  padding: 1rem;
+  text-decoration: underline;
 }
 
 .button-row {
@@ -242,49 +182,537 @@ li + li {
 
 .button {
   align-items: center;
-  background: var(--primary);
+  background: var(--leaf);
   border-radius: 999px;
-  color: #ffffff;
+  color: var(--on-leaf);
   display: inline-flex;
-  min-height: 2.75rem;
-  padding: 0.7rem 1.1rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.4rem;
   text-decoration: none;
+  transition:
+    background-color 160ms,
+    transform 160ms var(--out);
+}
+
+.button:hover {
+  background: #264a2e;
+  color: var(--on-leaf);
+}
+
+.button:active,
+.mugs button:active {
+  transform: scale(0.96);
 }
 
 .button.secondary {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--primary);
+  background: var(--pale);
+  color: var(--ink);
+}
+
+.button.secondary:hover {
+  background: #d3dfb3;
+}
+
+/* The river. Its grass runs out over the page below, as in the app. */
+.river {
+  background-position: 40% 62%;
+  background-size: cover;
+  isolation: isolate;
+  position: relative;
+}
+
+.river::after,
+.shore::after {
+  background: center bottom / max(100%, 56.25rem) auto no-repeat;
+  bottom: calc(var(--grass) * -0.43);
+  content: '';
+  height: var(--grass);
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  z-index: 1;
+}
+
+.river-day,
+.shore {
+  background-color: #6db6c6;
+  background-image: url('./assets/river-day.webp');
+}
+
+.river-day::after,
+.shore::after {
+  background-image: url('./assets/grass-day.webp');
+}
+
+.river-dusk {
+  background-color: #d99a86;
+  background-image: url('./assets/river-dusk.webp');
+}
+
+.river-dusk::after {
+  background-image: url('./assets/grass-dusk.webp');
+}
+
+.river-night {
+  background-color: #1f2f55;
+  background-position: 50% 12%;
+  background-image: url('./assets/river-night.webp');
+}
+
+.river-night::after {
+  background-image: url('./assets/grass-night.webp');
+}
+
+.mochi {
+  transform-origin: 50% 100%;
+}
+
+/* Morning: Mochi says hello and today's water starts below the grass. */
+.river-day {
+  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(16rem, 5fr) 7fr;
+  min-height: min(66svh, 42rem);
+  padding: 2rem var(--side) 4rem;
+}
+
+.river-day .mochi {
+  align-self: end;
+  justify-self: center;
+  margin-bottom: -4.5rem;
+  width: min(100%, 26rem);
+}
+
+.hello {
+  background: var(--card);
+  border-radius: 2.25rem;
+  justify-self: center;
+  margin-bottom: 2rem;
+  max-width: 41rem;
+  padding: clamp(1.5rem, 3.4vw, 3rem);
+}
+
+.today {
+  display: grid;
+  gap: 0 3rem;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 auto;
+  max-width: 100rem;
+  padding: calc(var(--grass) * 0.42 + 1.5rem) var(--side) 0;
+}
+
+.today > p {
+  margin: 0;
+}
+
+.amount {
+  align-self: end;
+  color: var(--soft-ink);
+  font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.amount strong {
+  color: var(--ink);
+  font-size: clamp(4rem, 9vw, 7.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.bar {
+  background: var(--sand);
+  border-radius: 999px;
+  grid-column: 1;
+  height: 1.25rem;
+  margin-top: 1rem;
+  overflow: hidden;
+}
+
+.bar span {
+  background: var(--water);
+  border-radius: 999px;
+  display: block;
+  height: 100%;
+  transform: scaleX(0.375);
+  transform-origin: 0 50%;
+  transition: transform 700ms var(--out);
+}
+
+.today .today-hint {
+  font-weight: 600;
+  grid-column: 1;
+  margin-top: 0.75rem;
+}
+
+.mugs {
+  display: grid;
+  gap: 0.75rem;
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.mugs[hidden] {
+  display: none;
+}
+
+.mugs button {
+  align-items: center;
+  background: var(--card);
+  border: 0;
+  border-radius: 1.75rem;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  font-weight: 800;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  min-height: 12rem;
+  padding: 1rem 0.5rem 1.25rem;
+  transition:
+    background-color 160ms,
+    transform 160ms var(--out);
+}
+
+.mugs button:hover {
+  background: var(--pale);
+}
+
+.mugs button img {
+  max-width: 80%;
+}
+
+/* The app itself */
+.screens {
+  align-items: start;
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: 1.15fr 1.1fr 0.9fr 0.9fr;
+  margin: 0 auto;
+  max-width: 100rem;
+  padding: clamp(6rem, 13vw, 12rem) var(--side) clamp(6rem, 12vw, 11rem);
+}
+
+.screens-copy {
+  align-self: center;
+}
+
+.phone {
+  margin: 4.5rem 0 0;
+}
+
+.phone-tall {
+  margin-top: 0;
+}
+
+.phone img {
+  background: var(--sand);
+  border: 0.55rem solid var(--ink);
+  border-radius: 2.4rem;
+  width: 100%;
+}
+
+.phone figcaption {
+  font-weight: 800;
+  margin-top: 0.9rem;
+  text-align: center;
+}
+
+/* Evening: the widget and the watch */
+.evening {
+  align-items: center;
+  display: grid;
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+  grid-template-columns: 1.1fr 1.15fr 0.7fr;
+  min-height: 40rem;
+  padding: 5rem var(--side) calc(var(--grass) * 0.7);
+}
+
+.evening-copy {
+  background: var(--card);
+  border-radius: 2.25rem;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.evening .widget {
+  width: 100%;
+}
+
+.evening .watch {
+  background: #000;
+  border: 0.7rem solid #2b2b2b;
+  border-radius: 50%;
+  width: 100%;
+}
+
+/* Your data */
+.yours {
+  margin: 0 auto;
+  max-width: 100rem;
+  padding: calc(var(--grass) * 0.43 + 5rem) var(--side) clamp(5rem, 10vw, 9rem);
+}
+
+.facts {
+  display: grid;
+  gap: 2rem 3.5rem;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  margin-top: 2.5rem;
+}
+
+.help {
+  background: var(--pale);
+  display: grid;
+  gap: 3rem 5rem;
+  grid-template-columns: 3fr 2fr;
+  padding: clamp(3.5rem, 7vw, 6.5rem) max(var(--side), calc((100vw - 100rem) / 2 + var(--side)));
+}
+
+/* Night: the end of the page */
+.night {
+  background: var(--night);
+  color: var(--night-ink);
+}
+
+.river-night {
+  display: grid;
+  min-height: clamp(27rem, 46vw, 44rem);
+  padding: 0 var(--side);
+}
+
+.river-night .mochi {
+  align-self: end;
+  justify-self: start;
+  margin: 3rem 0 0.5rem 6vw;
+  width: min(62vw, 20rem);
+}
+
+.night-words {
+  padding: calc(var(--grass) * 0.43 + 1.5rem) var(--side) 3rem;
+}
+
+.good-night {
+  font-size: clamp(1.75rem, 5.6vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 0;
+}
+
+/* Reading pages: privacy, terms, support */
+.shore {
+  background-position: 40% 66%;
+  background-size: cover;
+  height: clamp(11rem, 24vw, 19rem);
+  position: relative;
+}
+
+.shore-mochi {
+  bottom: -0.75rem;
+  left: max(var(--side), calc(50vw - 24rem));
+  position: absolute;
+  width: clamp(9.5rem, 19vw, 15rem);
+}
+
+.shore + main {
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: calc(var(--grass) * 0.43 + 2rem) 1.25rem 5rem;
+}
+
+.policy-card h1 {
+  font-size: clamp(2.35rem, 6vw, 3.75rem);
+}
+
+.policy-card .eyebrow {
+  color: var(--soft-ink);
+  margin: 0 0 0.35rem;
+}
+
+.policy-meta {
+  color: var(--soft-ink);
+}
+
+.policy-card h2 {
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+  margin-top: 3rem;
+}
+
+.policy-card h3 {
+  margin-top: 1.75rem;
+}
+
+.policy-card h3 + p {
+  margin-top: 0.35rem;
+}
+
+ul,
+ol {
+  padding-left: 1.35rem;
+}
+
+li + li {
+  margin-top: 0.4rem;
+}
+
+.notice,
+.toc {
+  background: var(--pale);
+  border-radius: 1.5rem;
+  margin-top: 1.75rem;
+  padding: 1.35rem 1.6rem;
+}
+
+.toc {
+  background: var(--sand);
+}
+
+.policy-card .toc h2 {
+  margin-top: 0;
+}
+
+.toc ol {
+  columns: 2;
+  column-gap: 2rem;
+  margin: 1rem 0 0;
+}
+
+.toc a {
+  overflow-wrap: normal;
+}
+
+.lost {
+  align-items: center;
+  display: grid;
+  gap: 2rem 4rem;
+  grid-template-columns: minmax(12rem, 24rem) 1fr;
+  margin: 0 auto;
+  max-width: 70rem;
+  padding: 4rem var(--side) 6rem;
 }
 
 .site-footer {
-  border-top: 1px solid var(--border);
-  color: var(--text-muted);
-  margin: 2rem auto 0;
-  max-width: 68rem;
-  padding: 1.5rem 1.25rem 2.5rem;
+  background: var(--night);
+  color: var(--night-ink);
+  padding: 2.5rem var(--side) 3rem;
 }
 
 .site-footer p {
-  font-size: 0.92rem;
+  margin-top: 0.35rem;
 }
 
 .footer-meta {
-  color: var(--primary);
   font-weight: 800;
 }
 
+@media (max-width: 1000px) {
+  .screens {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .screens-copy {
+    grid-column: 1 / -1;
+    max-width: 38rem;
+  }
+
+  .phone {
+    margin-top: 0;
+  }
+
+  .evening {
+    grid-template-columns: 1.5fr 1fr;
+  }
+
+  .evening-copy {
+    grid-column: 1 / -1;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+    max-width: 40rem;
+  }
+}
+
 @media (max-width: 760px) {
-  .nav {
-    align-items: flex-start;
-    flex-direction: column;
+  .brand-subtitle {
+    display: none;
   }
 
   .nav-links {
-    justify-content: flex-start;
+    gap: 0 1.25rem;
   }
 
-  .card-grid {
+  .river-day {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding: 1.25rem 1.25rem 3.25rem;
+  }
+
+  .hello {
+    margin: 0;
+    order: -1;
+  }
+
+  .river-day .mochi {
+    margin: 0.5rem 0 -2.75rem;
+    width: min(74vw, 19rem);
+  }
+
+  .today {
+    grid-template-columns: 1fr;
+  }
+
+  .mugs {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 1.5rem;
+  }
+
+  .mugs button {
+    min-height: 9rem;
+  }
+
+  /* One phone after the other, swiped sideways. */
+  .screens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .screens-copy {
+    flex: 0 0 100%;
+    margin-bottom: 1rem;
+  }
+
+  .phone {
+    flex: 1 1 38%;
+  }
+
+  .phone-tall {
+    flex: 0 0 100%;
+    padding: 0 12%;
+  }
+
+  .phone img {
+    border-width: 0.4rem;
+    border-radius: 1.75rem;
+  }
+
+  .evening {
+    grid-template-columns: 1fr;
+    padding-top: 3.5rem;
+  }
+
+  .evening .watch {
+    justify-self: center;
+    width: 60%;
+  }
+
+  .help {
     grid-template-columns: 1fr;
   }
 
@@ -292,7 +720,82 @@ li + li {
     columns: 1;
   }
 
-  main {
+  .lost {
+    grid-template-columns: 1fr;
     padding-top: 1rem;
+  }
+
+  .lost img {
+    width: 14rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .river-day .mochi {
+    animation: breathe 4.2s ease-in-out infinite;
+  }
+
+  .river-night .mochi {
+    animation: breathe 6s ease-in-out infinite;
+  }
+
+  .river-day .mochi.hop {
+    animation: hop 900ms var(--out);
+  }
+
+  .hello {
+    animation: rise 700ms var(--out) both;
+  }
+
+  .arrives {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 600ms var(--out),
+      transform 700ms var(--out);
+  }
+
+  .arrives.here {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .bar span {
+    transition: none;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.012, 0.985);
+  }
+}
+
+@keyframes hop {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+
+  20% {
+    transform: translateY(-2.2rem) scale(0.98, 1.04);
+  }
+
+  65% {
+    transform: translateY(-1.1rem) scale(0.99, 1.02);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
   }
 }

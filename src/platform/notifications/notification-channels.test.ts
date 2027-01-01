@@ -16,6 +16,11 @@ const mockSetNotificationChannelAsync = jest.fn(
   async (_id: string, _configuration: unknown) => null,
 );
 
+const mockDeleteNotificationChannelAsync = jest.fn(async (_id: string) => undefined);
+const mockGetNotificationChannelAsync = jest.fn(
+  async (_id: string): Promise<{ importance: number } | null> => null,
+);
+
 const setPlatform = (os: typeof Platform.OS): void => {
   Object.defineProperty(Platform, 'OS', {
     configurable: true,
@@ -29,6 +34,8 @@ jest.mock('expo-notifications', () => ({
     HIGH: 6,
     LOW: 4,
   },
+  deleteNotificationChannelAsync: (id: string) => mockDeleteNotificationChannelAsync(id),
+  getNotificationChannelAsync: (id: string) => mockGetNotificationChannelAsync(id),
   setNotificationChannelAsync: (id: string, configuration: unknown) =>
     mockSetNotificationChannelAsync(id, configuration),
 }));
@@ -36,6 +43,7 @@ jest.mock('expo-notifications', () => ({
 describe('notification channels', () => {
   beforeEach(() => {
     mockSetNotificationChannelAsync.mockClear();
+    mockDeleteNotificationChannelAsync.mockClear();
     resetNotificationChannelInitializationForTests();
     setNotificationChannelCreatorForTests(async ({ configuration, id }) => {
       await mockSetNotificationChannelAsync(id, configuration);
@@ -46,7 +54,7 @@ describe('notification channels', () => {
   it('defines exactly the approved hydration channel identifiers', () => {
     expect(hydrationReminderChannelIds).toEqual([
       'hydration-gentle-v1',
-      'hydration-active-v1',
+      'hydration-active-v2',
       'hydration-snooze-v1',
     ]);
     expect(new Set(hydrationReminderChannelIds).size).toBe(3);
@@ -64,14 +72,14 @@ describe('notification channels', () => {
     });
   });
 
-  it('configures Active with default sound and vibration', () => {
+  it('configures Active to pop up with sound and vibration', () => {
     const active = hydrationReminderChannelDefinitions.find(
       (definition) => definition.id === HYDRATION_ACTIVE_CHANNEL_ID,
     );
 
     expect(active?.configuration).toMatchObject({
       enableVibrate: true,
-      importance: 5,
+      importance: 6,
       sound: 'default',
     });
   });
@@ -99,6 +107,24 @@ describe('notification channels', () => {
       HYDRATION_SNOOZE_CHANNEL_ID,
     ]);
   });
+
+  it.each([
+    { expected: 6, old: 5 },
+    { expected: 2, old: 2 },
+  ])(
+    'replaces the old Active channel of importance $old with $expected',
+    async ({ expected, old }) => {
+      mockGetNotificationChannelAsync.mockResolvedValueOnce({ importance: old });
+
+      await ensureNotificationChannels();
+
+      expect(mockSetNotificationChannelAsync).toHaveBeenCalledWith(
+        HYDRATION_ACTIVE_CHANNEL_ID,
+        expect.objectContaining({ importance: expected }),
+      );
+      expect(mockDeleteNotificationChannelAsync).toHaveBeenCalledWith('hydration-active-v1');
+    },
+  );
 
   it('is safe on non-Android platforms', async () => {
     setPlatform('web');

@@ -1,10 +1,16 @@
-import type { NotificationChannelInput } from 'expo-notifications';
+import {
+  deleteNotificationChannelAsync,
+  getNotificationChannelAsync,
+  type NotificationChannelInput,
+} from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { logger } from '@core/logger';
 
 export const HYDRATION_GENTLE_CHANNEL_ID = 'hydration-gentle-v1';
-export const HYDRATION_ACTIVE_CHANNEL_ID = 'hydration-active-v1';
+export const HYDRATION_ACTIVE_CHANNEL_ID = 'hydration-active-v2';
+/** Too low for a pop-up. Android never lets an app raise a channel, so v2 replaces it. */
+export const RETIRED_ACTIVE_CHANNEL_ID = 'hydration-active-v1';
 export const HYDRATION_SNOOZE_CHANNEL_ID = 'hydration-snooze-v1';
 
 export const hydrationReminderChannelIds = [
@@ -21,8 +27,9 @@ export type NotificationChannelDefinition = {
 };
 
 const androidImportance = {
-  DEFAULT: 5,
+  HIGH: 6,
   LOW: 4,
+  NONE: 2,
 } as const;
 
 export const hydrationReminderChannelDefinitions: readonly NotificationChannelDefinition[] = [
@@ -39,9 +46,9 @@ export const hydrationReminderChannelDefinitions: readonly NotificationChannelDe
   },
   {
     configuration: {
-      description: 'More noticeable hydration reminders with system sound and vibration.',
+      description: 'Hydration reminders that pop up with sound and vibration.',
       enableVibrate: true,
-      importance: androidImportance.DEFAULT,
+      importance: androidImportance.HIGH,
       name: 'Active hydration reminders',
       showBadge: false,
       sound: 'default',
@@ -106,5 +113,32 @@ export const setNotificationChannelCreatorForTests = (
 };
 
 const createNotificationChannels = async (): Promise<void> => {
-  await Promise.all(hydrationReminderChannelDefinitions.map(channelCreator));
+  const retiredChannel = await readRetiredActiveChannel();
+  const wasBlocked = retiredChannel?.importance === androidImportance.NONE;
+
+  await Promise.all(
+    hydrationReminderChannelDefinitions.map(({ configuration, id }) =>
+      channelCreator({
+        configuration:
+          // Whoever switched the old channel off must not hear from its replacement.
+          id === HYDRATION_ACTIVE_CHANNEL_ID && wasBlocked
+            ? { ...configuration, importance: androidImportance.NONE }
+            : configuration,
+        id,
+      }),
+    ),
+  );
+
+  if (retiredChannel) {
+    await deleteNotificationChannelAsync(RETIRED_ACTIVE_CHANNEL_ID);
+  }
+};
+
+const readRetiredActiveChannel = async () => {
+  try {
+    return await getNotificationChannelAsync(RETIRED_ACTIVE_CHANNEL_ID);
+  } catch (error) {
+    logger.warn('Unable to read the retired reminder channel.', { error });
+    return null;
+  }
 };

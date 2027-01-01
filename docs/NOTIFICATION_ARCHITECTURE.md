@@ -44,10 +44,16 @@ Reminder notifications use the following platform contracts:
 Android channels:
 
 - `hydration-gentle-v1`: quiet, silent, low-disruption reminders.
-- `hydration-active-v1`: system-default notification sound, vibration, default importance.
+- `hydration-active-v2`: pops up with the system-default notification sound and vibration, high importance. It replaces `hydration-active-v1`, whose importance was too low for a pop-up; the old channel is deleted, and stays off if the user had switched it off.
 - `hydration-snooze-v1`: legacy quiet snooze channel kept for existing installs. New snoozed reminders use the current effective Gentle or Active channel.
 
 Android users may override channel behavior in system settings. The app preference represents what Water Reminder requests for future notification content; the Android channel state represents what the OS/user currently allows. The app must not claim it can force sound, vibration, or visibility after a user changes OS-level channel preferences.
+
+Permission:
+
+- `requestNotificationPermissions` always asks Android when the permission is missing. Expo's `canAskAgain` is also false after the question was closed without an answer or the app was restored from a backup, so it must not stop the request.
+- `needsSettings` is true when Android refuses without showing its question. The app then offers Android's notification settings and turns reminders on when the user comes back with the permission.
+- Reminders that are on while the permission is missing stay on and show as blocked. They are planned again as soon as the permission returns.
 
 Sound preferences:
 
@@ -58,8 +64,8 @@ Sound preferences:
 Sound settings navigation:
 
 - Gentle mode renders sound as `Silent` and does not open any settings.
-- Active mode renders sound as `System default` and opens Android notification settings for `hydration-active-v1` where supported.
-- The app initializes notification channels before opening settings so `hydration-active-v1` exists before Android displays channel controls.
+- Active mode renders sound as `System default` and opens Android notification settings for `hydration-active-v2` where supported.
+- The app initializes notification channels before opening settings so `hydration-active-v2` exists before Android displays channel controls.
 - Fallback order is specific channel settings, app notification settings, generic app settings, then a non-blocking message if no settings destination opens.
 
 The Test Notification action must use the same `ReminderNotificationFactory` and `scheduleLocalNotification` pipeline as real reminders. It may only differ by delivery time and `source: 'test'` metadata. Repeated test taps replace the previous pending test notification using the stable `hydration-reminder-test` identifier.
@@ -67,10 +73,10 @@ The Test Notification action must use the same `ReminderNotificationFactory` and
 Schedule ownership:
 
 - Base Gentle reminders use `hydration-gentle-v1` only.
-- Base Active reminders use `hydration-active-v1` only.
+- Base Active reminders use `hydration-active-v2` only.
 - Snoozed reminders use the current effective mode channel and never mutate the base schedule.
 - Gentle snoozes remain quiet through `hydration-gentle-v1`.
-- Active snoozes remain noticeable through `hydration-active-v1`, including system-default sound and vibration when enabled.
+- Active snoozes remain noticeable through `hydration-active-v2`, including system-default sound and vibration when enabled.
 - Test reminders use the current effective mode channel and are never persisted as base scheduled IDs.
 - No new real reminder should use Android's legacy `default` channel.
 - Base reminders are scheduled as a rolling local schedule, currently seven days ahead, so reminders can continue on future days even if the app is not opened every morning.
@@ -130,6 +136,22 @@ Action foreground behavior:
 - Snooze is registered with `opensAppToForeground: false` so a successful Expo notification response can schedule the one-off snooze and dismiss the current notification without visibly opening Water Reminder.
 - Dismiss is registered with `opensAppToForeground: false`.
 - Expo still owns response delivery. If the app process is killed, non-foreground Snooze handling is not guaranteed without a native Android receiver. Water Reminder does not currently include a custom native action receiver.
+
+## Mochi Notification Appearance
+
+The look is native and applied at delivery, so reminders that were scheduled earlier get it too. `MochiNotification.kt` in `plugins/water-reminder-notifications` draws every Water Reminder notification on the phone:
+
+- Reminders on Android 16 and newer use the system `ProgressStyle`: Mochi moves along a river of four quarters towards a full mug, with today's amount in the text.
+- Reminders on Android 9 to 15 use `DecoratedCustomViewStyle`: a small river scene with the same progress bar, painted once at delivery.
+- The Plus tip, review request and update notice use `BigPictureStyle` with a river scene.
+
+Rules:
+
+- Today's amount is read on the device at delivery. It is never stored in the notification payload. If it cannot be read, the progress is left out instead of showing an old number.
+- Reminders are not Live Updates. Android reserves those for ongoing activities the user started.
+- Any drawing failure falls back to the standard notification. Appearance must never prevent delivery.
+- Mood follows the clock: day 06:00–16:59, dusk 17:00–19:59, otherwise night. `NotificationPreview` in the app uses the same hours and the same pictures from `assets/mochi/notifications`.
+- Collapsed content must fit 48dp. In the expanded layout the words come before the pictures.
 
 ## Metadata Contract
 

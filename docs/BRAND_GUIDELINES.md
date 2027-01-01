@@ -17,7 +17,7 @@ The product identity is water-inspired rather than blue-themed. Visual decisions
 
 ## Visual Identity
 
-The brand mark is a water drop with a soft ripple. It should appear as the primary app icon, splash mark, widget mark, and small in-app identity cue.
+The app icon is "First sip": Mochi the otter drinking from the blue mug, on river teal. It is the app icon, splash mark, and small in-app identity cue. The status bar notification icon keeps the older water drop, which stays readable in one color at that size.
 
 Primary source asset:
 
@@ -34,7 +34,7 @@ Configured production raster assets:
 - `assets/branding/app/widget-icon.png`
 - `assets/branding/app/favicon.png`
 
-Android adaptive icon configuration remains in `app.json`. The foreground should carry the drop/ripple mark, the background should remain light mist/aqua, and the monochrome asset should remain readable for themed Android icons.
+Android adaptive icon configuration remains in `app.json`. The foreground carries Mochi, the background the teal river rings, and the monochrome asset a one-color face with a mug. Plus icons reuse the foreground on their own background color. `node scripts/render-brand-assets.cjs` draws all of them from the app's own Mochi code.
 
 ## Color Direction
 
@@ -44,7 +44,7 @@ Preferred feeling:
 
 - Light mode: mist background, white surfaces, teal/aqua progress, moss success.
 - Dark mode: night surfaces, aqua progress, low-glare contrast.
-- Widget: small mark, readable text, restrained progress color.
+- Widget: Mochi at the river, readable text, restrained progress color.
 
 Avoid:
 

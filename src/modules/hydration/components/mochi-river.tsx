@@ -19,9 +19,12 @@ import {
 } from 'react';
 import {
   AppState,
+  Image,
   Pressable,
   StyleSheet,
   View,
+  useWindowDimensions,
+  type ImageSourcePropType,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -36,16 +39,17 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useTheme } from 'react-native-paper';
-import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { scheduleOnUI } from 'react-native-worklets';
 
 import { Text } from '@shared/components/themed-text';
 import { shouldUseContinuousMotion } from '@shared/motion/motion-preferences';
 import { useAppReduceMotion } from '@shared/motion/motion-provider';
+import { useOpeningCovers } from '@shared/motion/opening';
+import { usePageWidth } from '@shared/hooks/use-page-width';
 import type { AppTheme } from '@shared/theme';
 
 import { gestureAt, type MochiGesture, type MochiPose } from './mochi-rig';
-import { useSky, type Sky } from './mochi-sky';
+import { getBankLayers, useSky, type Sky } from './mochi-sky';
 import type { MochiStage, Ripple } from './mochi-stage';
 import { createRiverArt, drawRiver, getCrop, type RiverArt, type RiverImages } from './river-art';
 
@@ -53,6 +57,7 @@ import { createRiverArt, drawRiver, getCrop, type RiverArt, type RiverImages } f
 export function useMochiMotion(visible = true) {
   const isFocused = useIsFocused();
   const reduceMotion = useAppReduceMotion();
+  const covered = useOpeningCovers();
   const [appState, setAppState] = useState(AppState.currentState);
   const [windowFocused, setWindowFocused] = useState(true);
   useEffect(() => {
@@ -64,8 +69,9 @@ export function useMochiMotion(visible = true) {
     return () => subscriptions.forEach((subscription) => subscription.remove());
   }, []);
   return {
-    active: isFocused && appState === 'active',
+    active: !covered && isFocused && appState === 'active',
     motion:
+      !covered &&
       visible &&
       windowFocused &&
       shouldUseContinuousMotion({ appState, isScreenFocused: isFocused, reduceMotion }),
@@ -147,11 +153,14 @@ export function RiverBackdrop({
   ripple,
   sky,
   statusBar = 0,
+  timeLapse,
 }: {
   motion?: boolean;
   ripple?: SharedValue<Ripple>;
   sky?: Sky;
   statusBar?: number;
+  /** Light that changes while the river moves. It wins over `sky`. */
+  timeLapse?: SharedValue<Sky>;
 }) {
   const { colors, dark } = useTheme<AppTheme>();
   const [box, setBox] = useState({ height: 0, width: 0 });
@@ -200,14 +209,14 @@ export function RiverBackdrop({
         dim: dark ? 0.78 : 1,
         height,
         ripple: ripple?.value ?? { at: -1, x: 0, y: 0 },
-        sky: light,
+        sky: timeLapse?.value ?? light,
         time: time.value,
         veil,
         veilHeight: statusBar * 1.5,
         width,
       }),
     );
-  }, [art, crop, dark, height, light, picture, ripple, statusBar, time, veil, width]);
+  }, [art, crop, dark, height, light, picture, ripple, statusBar, time, timeLapse, veil, width]);
   const frames = useFrameCallback(({ timeSincePreviousFrame }) => {
     const since = waited.value + Math.min(64, timeSincePreviousFrame ?? 16);
     waited.set(since < frameMs ? since : 0);
@@ -253,6 +262,31 @@ export function RiverBackdrop({
   );
 }
 
+/** How far the river runs past the page at each side, so it always fills the window. */
+export const useRiverReach = () => {
+  const { width } = useWindowDimensions();
+  return (width - usePageWidth()) / 2;
+};
+
+/** Mochi grows with the page and leaves room for it on a sideways phone. */
+export const useMochiSize = (share: number) => {
+  const { height, width } = useWindowDimensions();
+  return Math.round(Math.min(Math.min(width, 560) * share, height * 0.5 - 75));
+};
+
+/** Puts the river, or its bank, on the whole width of the window. */
+export function RiverWide({ children, front }: { children: ReactNode; front?: boolean }) {
+  const side = -useRiverReach();
+  return (
+    <View
+      pointerEvents="box-none"
+      style={[StyleSheet.absoluteFill, { left: side, right: side }, front && styles.shore]}
+    >
+      {children}
+    </View>
+  );
+}
+
 const emptyPicture = (): SkPicture => {
   const recorder = Skia.PictureRecorder();
   recorder.beginRecording(Skia.XYWHRect(0, 0, 1, 1));
@@ -260,32 +294,58 @@ const emptyPicture = (): SkPicture => {
 };
 const toHex = (color: string) => (/^#[0-9a-f]{6}$/i.test(color) ? color : '#f6f0e0');
 
-/** Flowered bank that melts the river into the surface below it. */
-export function MochiShore({ color, height = 43 }: { color?: string; height?: number }) {
-  const { colors } = useTheme<AppTheme>();
+const banks = {
+  left: {
+    day: require('../../../../assets/mochi/bank-left-day.webp'),
+    golden: require('../../../../assets/mochi/bank-left-dusk.webp'),
+    night: require('../../../../assets/mochi/bank-left-night.webp'),
+  },
+  right: {
+    day: require('../../../../assets/mochi/bank-right-day.webp'),
+    golden: require('../../../../assets/mochi/bank-right-dusk.webp'),
+    night: require('../../../../assets/mochi/bank-right-night.webp'),
+  },
+} satisfies Record<string, Record<string, ImageSourcePropType>>;
+const sides = ['left', 'right'] as const;
+
+/**
+ * The grassy bank between the river and the page. Its grass thins out a little below the river,
+ * over the page. scripts/render-river-bank.cjs paints it.
+ */
+export function MochiShore({ sky, small = false }: { sky?: Sky; small?: boolean }) {
+  const { colors, dark } = useTheme<AppTheme>();
+  const now = useSky(sky === undefined);
+  const layers = getBankLayers(sky ?? now);
+  const { width } = useWindowDimensions();
+  // Stretched over a wide window the grass would hide Mochi, so it repeats instead.
+  const pieces = small ? 1 : Math.ceil(width / 470);
+  const half = [styles.bank, small ? undefined : styles.wideBank];
   return (
-    <Svg
-      pointerEvents="none"
-      width="100%"
-      height={height}
-      style={{ position: 'absolute', bottom: -1 }}
-      viewBox="0 0 400 43"
-      preserveAspectRatio="none"
-    >
-      <Path
-        d="M0 9 Q55 26 134 21 T272 14 Q356 0 400 12 V43 H0Z"
-        fill={color ?? colors.background}
-      />
-      {[18, 361, 383].map((x, i) => (
-        <G key={x} transform={`translate(${x} ${i === 1 ? 16 : 9})`}>
-          <Path d="M0 19 Q-11 17 -13 10 Q-5 9 0 19 Q1 12 11 11 Q9 19 0 19" fill="#81a052" />
-          {[0, 60, 120].map((angle) => (
-            <Ellipse key={angle} rx="4" ry="10" transform={`rotate(${angle})`} fill="#fffdf2" />
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shore, styles.shorePieces]}>
+      {Array.from({ length: pieces }, (_, piece) => (
+        // Every second piece is mirrored, so its edge meets the same edge.
+        <View key={piece} style={[styles.shorePiece, piece % 2 === 1 && styles.mirrored]}>
+          {sides.map((side) => (
+            <View key={side} style={[half, { [side]: 0 }]}>
+              <View style={[styles.page, { backgroundColor: colors.background }]} />
+            </View>
           ))}
-          <Circle r="3.6" fill="#eda034" />
-        </G>
+          {sides.map((side) => (
+            <View key={side} style={[half, { [side]: 0 }, dark && styles.dimmed]}>
+              {layers.map(({ light, opacity }) => (
+                <Image
+                  key={light}
+                  accessible={false}
+                  fadeDuration={0}
+                  source={banks[side][light]}
+                  style={[styles.bankPicture, { opacity }]}
+                />
+              ))}
+            </View>
+          ))}
+        </View>
       ))}
-    </Svg>
+    </View>
   );
 }
 
@@ -294,14 +354,14 @@ export function MochiBubble({
   fontSize = 18,
   message,
   motion,
-  right = false,
+  right,
   style,
 }: {
   children?: ReactNode;
   fontSize?: number;
   message: string;
   motion: boolean;
-  /** Mochi is on the right, so the corner points there. */
+  /** Next to a Mochi that moves: whether that is at the right. The corner points there. */
   right?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -309,7 +369,12 @@ export function MochiBubble({
     <Animated.View
       key={message}
       entering={motion ? FadeIn.duration(180) : undefined}
-      style={[styles.bubble, right ? styles.fromRight : styles.fromLeft, style]}
+      style={[
+        styles.bubble,
+        right ? styles.fromRight : styles.fromLeft,
+        right !== undefined && [styles.beside, { alignSelf: right ? 'flex-end' : 'flex-start' }],
+        style,
+      ]}
     >
       <Text accessibilityLiveRegion="polite" style={[styles.speech, { fontSize }]}>
         {message}
@@ -472,6 +537,21 @@ export function MochiTouchable({
 }
 
 const styles = StyleSheet.create({
+  // Two halves meet in the middle. A sixth of the picture hangs over the page.
+  bank: {
+    aspectRatio: 300 / 84,
+    bottom: 0,
+    position: 'absolute',
+    transform: [{ translateY: '16.67%' }],
+    width: '64%',
+  },
+  bankPicture: { ...StyleSheet.absoluteFill, height: '100%', width: '100%' },
+  // As dark as the river above it.
+  dimmed: { filter: [{ brightness: 0.78 }] },
+  /** The page starts behind solid ground. */
+  page: { bottom: 0, left: 0, position: 'absolute', right: 0, top: '57%' },
+  wideBank: { minWidth: 300 },
+  beside: { maxWidth: 280, width: '100%' },
   bubble: {
     padding: 13,
     borderRadius: 21,
@@ -480,5 +560,10 @@ const styles = StyleSheet.create({
   fromLeft: { borderBottomLeftRadius: 4 },
   fromRight: { borderBottomRightRadius: 4 },
   place: { zIndex: 1 },
+  // Mochi sits in the grass, not on top of it.
+  shore: { zIndex: 1 },
+  mirrored: { transform: [{ scaleX: -1 }] },
+  shorePiece: { flex: 1 },
+  shorePieces: { flexDirection: 'row' },
   speech: { color: '#27482b', fontWeight: '800', textAlign: 'center' },
 });

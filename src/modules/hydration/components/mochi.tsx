@@ -18,6 +18,9 @@ import {
   MochiTouchable,
   RiverBackdrop,
   RiverTouch,
+  RiverWide,
+  useMochiSize,
+  useRiverReach,
   useMotion,
 } from './mochi-river';
 import { useSky } from './mochi-sky';
@@ -25,7 +28,7 @@ import { useMochiStage } from './mochi-stage';
 import { getMugShape } from '@shared/components/mug-shape';
 import { IconButton } from '@shared/components/icon-button';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -61,9 +64,8 @@ type Props = {
   onSettings: () => void;
 };
 export function MochiHome({ summary, unit, feedback, reminder, onSettings }: Props) {
-  const { width } = useWindowDimensions();
-  const span = Math.min(width, 560);
-  const size = Math.round(span * 0.57);
+  const reach = useRiverReach();
+  const size = useMochiSize(0.57);
   const { active, motion } = useMotion();
   const [scene, setScene] = useState(0);
   const travel = Math.max(0, scene - size - 4);
@@ -202,7 +204,7 @@ export function MochiHome({ summary, unit, feedback, reminder, onSettings }: Pro
   };
   const onRiver = (x: number) => {
     if (reaction) return;
-    const to = x > scene / 2 ? 1 : 0;
+    const to = x - reach > scene / 2 ? 1 : 0;
     reply({
       cue: newCue({ action: to === stage.side ? 'peer' : 'walk', to }),
       message: 'Ooh, ripples!',
@@ -220,8 +222,10 @@ export function MochiHome({ summary, unit, feedback, reminder, onSettings }: Pro
           backgroundColor: colors.background,
         }}
       >
-        <RiverBackdrop motion={motion} ripple={stage.ripple} sky={sky} statusBar={insets.top} />
-        <RiverTouch onTouch={onRiver} ripple={stage.ripple} />
+        <RiverWide>
+          <RiverBackdrop motion={motion} ripple={stage.ripple} sky={sky} statusBar={insets.top} />
+          <RiverTouch onTouch={onRiver} ripple={stage.ripple} />
+        </RiverWide>
         <View pointerEvents="box-none" style={styles.titleRow}>
           <View style={[styles.titlePlate, { backgroundColor: colors.background }]}>
             <Text accessibilityRole="header" style={[styles.title, { color: colors.onSurface }]}>
@@ -274,7 +278,9 @@ export function MochiHome({ summary, unit, feedback, reminder, onSettings }: Pro
             </Pressable>
           </BubblePlace>
         </View>
-        <MochiShore />
+        <RiverWide front>
+          <MochiShore sky={sky} />
+        </RiverWide>
       </View>
       {chat && (
         <Animated.View
@@ -313,6 +319,7 @@ export function MochiHome({ summary, unit, feedback, reminder, onSettings }: Pro
         accessibilityRole="progressbar"
         accessibilityLabel={`Today's hydration. ${amount(totalAmount)} logged. ${complete ? 'Daily goal complete.' : amount(remainingAmount) + ' remaining.'}`}
         accessibilityValue={{ min: 0, max: 100, now: progress }}
+        style={styles.progress}
       >
         <View style={styles.row}>
           <Text style={[styles.total, { color: colors.onSurface }]}>
@@ -361,6 +368,7 @@ const styles = StyleSheet.create({
   hint: { fontWeight: '600', fontSize: 12, color: '#735038', marginTop: 5, textAlign: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   choice: { flexGrow: 1, minHeight: 48, justifyContent: 'center', padding: 8, borderRadius: 16 },
+  progress: { marginTop: 8 },
   total: { fontSize: 44, fontWeight: '900', letterSpacing: -1.4 },
   goal: { fontSize: 19, fontWeight: '700' },
   track: { height: 21, borderRadius: 12, overflow: 'hidden', marginTop: 4 },

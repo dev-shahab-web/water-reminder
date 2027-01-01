@@ -1,10 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { showDialog } from '@shared/dialog/dialog-service';
 import { Text } from '@shared/components/themed-text';
 import { Icon, useTheme } from 'react-native-paper';
-import Svg, { Path } from 'react-native-svg';
 
 import { MochiScreen } from '@modules/hydration/components/mochi-screen';
 import { SettingsRow } from '@modules/settings/components/settings-row';
@@ -25,8 +24,9 @@ import {
 } from '../services/premium-service';
 import type { PremiumIconId, PremiumThemeId } from '../types';
 
+const mochiIcon = require('../../../../assets/branding/app/adaptive-icon-foreground.png');
 const icons = [
-  { id: 'default', name: 'Original', color: '#007A8A' },
+  { id: 'default', name: 'Original', color: '#23808F' },
   { id: 'midnight', name: 'Midnight', color: '#142738' },
   { id: 'jade', name: 'Jade', color: '#174B43' },
   { id: 'rose', name: 'Rose', color: '#613B50' },
@@ -122,19 +122,7 @@ export function PremiumSettingsScreen() {
                 {item.id === 'default' ? (
                   <BrandMark size={60} />
                 ) : (
-                  <Svg width={60} height={60} viewBox="0 0 108 108" accessible={false}>
-                    <Path
-                      fill="#EED6A3"
-                      d="M54,23C49,36 32,51 32,65A22,22 0,0 0,76 65C76,51 59,36 54,23Z"
-                    />
-                    <Path
-                      stroke="#FFF8E8"
-                      strokeWidth={3}
-                      strokeLinecap="round"
-                      fill="none"
-                      d="M41,62C39,72 45,78 51,79"
-                    />
-                  </Svg>
+                  <Image accessible={false} source={mochiIcon} style={styles.iconMochi} />
                 )}
               </View>
               <Text style={[styles.choiceLabel, { color }]}>{item.name}</Text>
@@ -224,8 +212,11 @@ const styles = StyleSheet.create({
   iconSwatch: {
     width: 60,
     height: 60,
-    borderRadius: 18,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
+  // The launcher shows the middle two thirds of the picture.
+  iconMochi: { width: 90, height: 90 },
 });

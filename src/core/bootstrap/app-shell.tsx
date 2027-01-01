@@ -21,6 +21,8 @@ import { isPremiumNotification } from '@platform/notifications/premium-notificat
 import { hasPremiumAccess } from '@modules/premium/services/premium-service';
 import { EngagementRuntime } from '@modules/app-engagement/components/engagement-runtime';
 
+import { openToday } from './open-today';
+
 /** On its own, so a new page does not draw the whole shell again. */
 function ScreenTracker() {
   const pathname = usePathname();
@@ -58,13 +60,7 @@ export function AppShell() {
         }
 
         trackEventSafely('notification_clicked', { source: 'notification' });
-        // Back to the Today that is already open, never a second one on top.
-        router.dismissTo({
-          pathname: '/',
-          params: {
-            reminderPulse: String(Date.now()),
-          },
-        });
+        openToday({ reminderPulse: String(Date.now()) });
       } catch (error) {
         showDialog(
           'Reminder action failed',

@@ -53,12 +53,12 @@ const requiredAssets = [
     width: 96,
   },
   {
-    height: 2048,
+    height: 1024,
     maxBytes: 1024 * 1024,
     path: 'assets/branding/app/splash-icon.png',
     requiresAlpha: true,
     type: 'png',
-    width: 2048,
+    width: 1024,
   },
   {
     height: 512,
@@ -95,14 +95,6 @@ const requiredAssets = [
     path: 'assets/branding/github/github-banner.png',
     type: 'png',
     width: 1280,
-  },
-  {
-    height: 512,
-    maxBytes: 1024 * 1024,
-    path: 'plugins/water-reminder-widget/android/res/drawable/water_reminder_widget_mark.png',
-    requiresAlpha: true,
-    type: 'png',
-    width: 512,
   },
 ];
 

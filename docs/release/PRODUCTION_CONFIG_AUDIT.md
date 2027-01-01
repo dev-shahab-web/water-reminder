@@ -10,7 +10,7 @@ Audit date: July 14, 2026
 | Package ID           | `com.shahab.waterreminder`                                                                                          | Ready                                                       |
 | Version name         | `1.0.0` in `app.json` and `package.json`                                                                            | Ready                                                       |
 | Version code         | `1` in `app.json`; observed installed version code is `1`                                                           | Ready for first upload; increment for any later Play upload |
-| Orientation          | `portrait`                                                                                                          | Ready                                                       |
+| Orientation          | `default`, turns and resizes with the device                                                                        | Ready                                                       |
 | URL scheme           | `waterreminder`                                                                                                     | Ready                                                       |
 | User interface style | `automatic`                                                                                                         | Ready                                                       |
 | min SDK              | `28` through `expo-build-properties`                                                                                | Ready                                                       |
@@ -21,15 +21,15 @@ Audit date: July 14, 2026
 
 ## Assets
 
-| Asset               | Source                                                                              | Status                                                               |
-| ------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| App icon            | `assets/branding/app/icon.png`                                                      | Manual visual inspection required                                    |
-| Adaptive foreground | `assets/branding/app/adaptive-icon-foreground.png`                                  | Manual visual inspection required                                    |
-| Adaptive background | `assets/branding/app/adaptive-icon-background.png`                                  | Manual visual inspection required                                    |
-| Monochrome icon     | `assets/branding/app/monochrome-icon.png`                                           | Manual visual inspection required                                    |
-| Splash              | `assets/branding/app/splash-icon.png`, background `#F7FBF8`                         | Manual visual inspection required                                    |
-| Widget mark         | `plugins/water-reminder-widget/android/res/drawable/water_reminder_widget_mark.png` | Ready; verify in final build                                         |
-| Notification icon   | `assets/branding/app/notification-icon.png`, accent `#007A8A`                       | Manual: inspect final manifest/resources and notification appearance |
+| Asset               | Source                                                                                                | Status                                                               |
+| ------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| App icon            | `assets/branding/app/icon.png`                                                                        | Manual visual inspection required                                    |
+| Adaptive foreground | `assets/branding/app/adaptive-icon-foreground.png`                                                    | Manual visual inspection required                                    |
+| Adaptive background | `assets/branding/app/adaptive-icon-background.png`                                                    | Manual visual inspection required                                    |
+| Monochrome icon     | `assets/branding/app/monochrome-icon.png`                                                             | Manual visual inspection required                                    |
+| Splash              | `assets/branding/app/splash-icon.png`, background `#FFD9A0`, dark `#1B2850`                           | Manual visual inspection required                                    |
+| Widget pictures     | `plugins/water-reminder-widget/android/res/drawable-nodpi/`, drawn by `scripts/render-widget-art.cjs` | Ready; verify in final build                                         |
+| Notification icon   | `assets/branding/app/notification-icon.png`, accent `#007A8A`                                         | Manual: inspect final manifest/resources and notification appearance |
 
 ## Release/Debug Behavior
 

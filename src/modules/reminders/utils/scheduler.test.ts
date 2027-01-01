@@ -131,11 +131,11 @@ describe('reminder scheduler', () => {
 
     expect(reminders[0]).toMatchObject({
       androidChannelId: HYDRATION_GENTLE_CHANNEL_ID,
-      body: 'Time for a sip. Your 250 mL glass is ready.',
+      body: 'Time for a sip. Your 250 mL mug is ready.',
       categoryIdentifier: REMINDER_NOTIFICATION_CATEGORY,
       identifier: 'hydration-reminder-1783674000000-0',
       sound: false,
-      title: 'Time to hydrate',
+      title: 'Sip time with Mochi',
     });
     expect(isReminderNotificationData(reminders[0]?.data)).toBe(true);
   });

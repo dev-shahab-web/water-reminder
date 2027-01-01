@@ -36,14 +36,18 @@ export const openActiveReminderNotificationSettings =
       return channelResult;
     }
 
-    const appNotificationResult = await tryOpenAppNotificationSettings();
-
-    if (appNotificationResult.opened) {
-      return appNotificationResult;
-    }
-
-    return tryOpenGenericAppSettings();
+    return openAppNotificationSettings();
   };
+
+/** Android's notification page of this app, where its permission can be switched on. */
+export const openAppNotificationSettings = async (): Promise<NotificationSoundSettingsResult> => {
+  if (Platform.OS === 'android') {
+    const result = await tryOpenAppNotificationSettings();
+    if (result.opened) return result;
+  }
+
+  return tryOpenGenericAppSettings();
+};
 
 const tryOpenChannelNotificationSettings = async (): Promise<NotificationSoundSettingsResult> => {
   try {

@@ -89,6 +89,8 @@ Android home-screen widgets should not depend on complex animation. Use stateful
 
 ## Splash Motion
 
+The app continues the native splash with `MochiOpening`: the icon turns into sunrise, the river rises, and Mochi waves. The first visit plays it in full (about 3 seconds), other launches in half the time. A tap skips it. Reminders, widgets and links open the app without it, and Reduce Motion shows only the icon.
+
 Native splash should be static and clean:
 
 - Mist background.

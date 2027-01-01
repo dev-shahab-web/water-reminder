@@ -72,6 +72,8 @@ export function MochiSheet({
   const { height } = useWindowDimensions();
   const bottom = placement === 'bottom';
   const otter = height < 640 ? 92 : 124;
+  // On a sideways phone the words and buttons need all the room.
+  const short = height < 520;
 
   return (
     <Modal
@@ -115,18 +117,20 @@ export function MochiSheet({
                 },
               ]}
             >
-              <View
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                style={[styles.header, { height: otter + 14 }]}
-              >
-                <RiverBackdrop />
-                <MochiOtter motion={!reduceMotion} pose={pose} size={otter} />
-                <MochiShore height={30} />
-              </View>
+              {!short && (
+                <View
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={[styles.header, { height: otter + 24 }]}
+                >
+                  <RiverBackdrop />
+                  <MochiOtter motion={!reduceMotion} pose={pose} size={otter} />
+                  <MochiShore small />
+                </View>
+              )}
               <ScrollView
                 bounces={false}
-                contentContainerStyle={styles.content}
+                contentContainerStyle={[styles.content, short && styles.shortContent]}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
                 style={styles.scroll}
@@ -252,12 +256,13 @@ const styles = StyleSheet.create({
   centerCard: { borderRadius: 32, maxWidth: 420 },
   content: { gap: 12, paddingBottom: 16, paddingHorizontal: 20, paddingTop: 6 },
   half: { flex: 1 },
-  header: { alignItems: 'center', flexShrink: 0, justifyContent: 'flex-end', paddingBottom: 10 },
+  header: { alignItems: 'center', flexShrink: 0, justifyContent: 'flex-end', paddingBottom: 20 },
   pill: { borderRadius: 28, minHeight: 54 },
   root: { flex: 1 },
   row: { flexDirection: 'row', gap: 10 },
   scrim: { backgroundColor: 'rgba(30, 24, 14, 0.52)' },
   scroll: { flexGrow: 0, flexShrink: 1 },
+  shortContent: { paddingTop: 20 },
   stack: { gap: 10 },
   subtitle: { fontSize: 16, lineHeight: 23, textAlign: 'center' },
   title: {

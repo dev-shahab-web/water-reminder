@@ -53,10 +53,11 @@ data class WearReceipt(val id: String, val revision: Int, val status: String) {
     fun json() = JSONObject().put("id", id).put("revision", revision).put("status", status)
 }
 
+/** Mochi's evening colors, as in src/modules/hydration/components/mochi-theme.tsx. */
 data class WearPalette(
-    val primary: String = "#8DDDD3", val onPrimary: String = "#101816",
-    val surface: String = "#192732", val onSurface: String = "#EAF3EF",
-    val muted: String = "#8FA59B", val waterTop: String = "#278BA2", val waterBottom: String = "#06465D",
+    val primary: String = "#C1DC9A", val onPrimary: String = "#1F3322",
+    val surface: String = "#2C3C32", val onSurface: String = "#FFF0CD",
+    val muted: String = "#DFCFAE", val waterTop: String = "#6DB6C6", val waterBottom: String = "#5098AA",
 ) {
     fun json() = JSONObject().put("primary", primary).put("onPrimary", onPrimary).put("surface", surface)
         .put("onSurface", onSurface).put("muted", muted).put("waterTop", waterTop).put("waterBottom", waterBottom)

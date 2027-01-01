@@ -14,7 +14,7 @@ export const premiumConfig = {
       enabled: true,
       hour: 18,
       minute: 0,
-      title: 'Make Water Reminder yours',
+      title: 'More of Mochi with Plus',
       body: 'Unlock home screen widgets, exclusive themes and premium app icons with Plus. Explore your plans.',
     },
   },

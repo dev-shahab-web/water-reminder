@@ -66,8 +66,8 @@ export function PremiumArtwork({ compact = false }: { compact?: boolean }) {
           </SvgText>
         </G>
       </Svg>
-      <MochiOtter motion={motion} pose="joy" size={height - 18} />
-      <MochiShore height={34} />
+      <MochiOtter motion={motion} pose="joy" size={height - 26} />
+      <MochiShore small />
     </View>
   );
 }
@@ -80,7 +80,6 @@ const createStyles = (colors: PremiumColors) =>
       justifyContent: 'flex-end',
       marginBottom: 10,
       marginHorizontal: -24,
-      overflow: 'hidden',
-      paddingBottom: 12,
+      paddingBottom: 20,
     },
   });

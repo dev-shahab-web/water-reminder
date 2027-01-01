@@ -49,6 +49,10 @@ describe('brand asset configuration', () => {
     }
   });
 
+  it('lets large screens turn and resize the app', () => {
+    expect(appConfig.expo.orientation).toBe('default');
+  });
+
   it('does not reference Expo default assets in app config or README', () => {
     const appJson = fs.readFileSync(path.join(projectRoot, 'app.json'), 'utf8');
     const readme = fs.readFileSync(path.join(projectRoot, 'README.md'), 'utf8');

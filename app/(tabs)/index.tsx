@@ -34,6 +34,7 @@ import {
   SecondaryButton,
   SectionHeader,
 } from '@shared/components';
+import { usePageWidth } from '@shared/hooks/use-page-width';
 import { AnimatedCard } from '@shared/motion';
 import type { AppTheme } from '@shared/theme';
 
@@ -42,6 +43,7 @@ export default function HomeScreen() {
   const params = useLocalSearchParams<{ reminderPulse?: string }>();
   const { state } = useOnboardingState();
   const insets = useSafeAreaInsets();
+  const pageWidth = usePageWidth();
   const reduceMotion = useAppReduceMotion();
   const settings = useSettingsSnapshot();
   const hero = useHeroVisibility();
@@ -113,7 +115,10 @@ export default function HomeScreen() {
                   entering={undoEntering}
                   exiting={undoExiting}
                   key={lastLoggedEntry.id}
-                  style={[styles.undoBar, { backgroundColor: theme.colors.primary }]}
+                  style={[
+                    styles.undoBar,
+                    { backgroundColor: theme.colors.primary, width: pageWidth - 32 },
+                  ]}
                 >
                   <MaterialCommunityIcon
                     color={theme.colors.onPrimary}
@@ -442,9 +447,6 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: 16,
     paddingTop: 0,
-    alignSelf: 'center',
-    maxWidth: 560,
-    width: '100%',
   },
   section: {
     gap: 6,
@@ -461,11 +463,11 @@ const styles = StyleSheet.create({
   },
   undoBar: {
     alignItems: 'center',
+    alignSelf: 'center',
     borderRadius: 18,
     flexDirection: 'row',
     gap: 12,
     marginBottom: 8,
-    marginHorizontal: 16,
     paddingLeft: 16,
   },
   undoButton: {

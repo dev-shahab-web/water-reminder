@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { getSky } from './mochi-sky';
+import { getBankLayers, getSky } from './mochi-sky';
 
 const at = (hour: number, minute = 0) => getSky(new Date(2026, 5, 1, hour, minute));
 
@@ -30,5 +30,22 @@ describe('the sky over the river', () => {
     expect(at(12).sun).toBeCloseTo(0.5, 1);
     expect(at(21).moon).toBeLessThan(at(3).moon);
     expect(at(3).moon).toBeLessThan(1);
+  });
+});
+
+describe('getBankLayers', () => {
+  it('shows one picture while the light is steady', () => {
+    expect(getBankLayers({ day: 1, golden: 0, night: 0 })).toEqual([{ light: 'day', opacity: 1 }]);
+    expect(getBankLayers({ day: 0, golden: 0, night: 1 })).toEqual([
+      { light: 'night', opacity: 1 },
+    ]);
+  });
+
+  it('keeps the ground solid while one light turns into the next', () => {
+    const layers = getBankLayers({ day: 0.2, golden: 0.6, night: 0.2 });
+    expect(layers.map(({ light }) => light)).toEqual(['day', 'golden', 'night']);
+    expect(layers[0].opacity).toBe(1);
+    expect(layers[1].opacity).toBeCloseTo(0.75);
+    expect(layers[2].opacity).toBeCloseTo(0.2);
   });
 });

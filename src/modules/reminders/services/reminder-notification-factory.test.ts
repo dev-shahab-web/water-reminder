@@ -26,16 +26,17 @@ describe('reminder notification factory', () => {
 
     expect(content).toMatchObject({
       androidChannelId: HYDRATION_GENTLE_CHANNEL_ID,
-      body: 'Time for a sip. Your 250 mL glass is ready.',
+      body: 'Time for a sip. Your 250 mL mug is ready.',
       categoryIdentifier: REMINDER_NOTIFICATION_CATEGORY,
       copyKey: 'time_for_sip',
       sound: false,
-      title: 'Time to hydrate',
+      title: 'Sip time with Mochi',
     });
     expect(content.vibrate).toBeUndefined();
     expect(content.data).toEqual({
       amountMl: 250,
       amountLabel: '250 mL',
+      message: 'Time for a sip.',
       presentationVersion: 1,
       snoozeEnabled: true,
       snoozeMinutes: 10,
@@ -108,6 +109,7 @@ describe('reminder notification factory', () => {
     expect(content.data).toEqual({
       amountMl: 250,
       amountLabel: '250 mL',
+      message: 'Time for a sip.',
       presentationVersion: 1,
       snoozeEnabled: true,
       snoozeMinutes: 10,

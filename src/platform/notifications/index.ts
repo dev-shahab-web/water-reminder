@@ -6,6 +6,7 @@ export {
   getNotificationRegistrationStatus,
   getPresentedLocalNotifications,
   getScheduledLocalNotifications,
+  hasNotificationResponse,
   initializeNotificationInfrastructure,
   initializeNotifications,
   isDefaultNotificationAction,
@@ -13,6 +14,7 @@ export {
   resetNotificationCategoryInitializationForTests,
   scheduleLocalNotification,
   type LocalNotificationRequest,
+  type NotificationPermissionRequestResult,
   type NotificationRegistrationStatus,
   type NotificationResponsePayload,
   type PresentedLocalNotification,
@@ -46,6 +48,7 @@ export {
 } from './notification-channels';
 export {
   openActiveReminderNotificationSettings,
+  openAppNotificationSettings,
   type NotificationSoundSettingsDestination,
   type NotificationSoundSettingsResult,
 } from './notification-sound-settings';
