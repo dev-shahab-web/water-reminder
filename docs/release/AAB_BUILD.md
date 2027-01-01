@@ -19,7 +19,8 @@ npm run android:release
 npm run android:verify-release
 ```
 
-The release command builds both APK and AAB with R8 enabled. It refuses stale
+The release command builds both APK and AAB with R8 enabled: code is optimized
+and unused resources are left out (`plugins/water-reminder-release`). It refuses stale
 generated widget sources, embeds a source fingerprint, and checks that each
 artifact contains the shared Expo SQLite adapter. Do not upload an older AAB
 just because a newer APK works on your device. Re-run verification immediately
@@ -38,7 +39,7 @@ Verify the exact path from Gradle output.
 Before upload:
 
 - Confirm package `com.shahab.waterreminder`.
-- Confirm version name matches `app.json` (currently `2.0.2`, code `8`).
+- Confirm version name matches `app.json` (currently `2.0.5`, code `11`).
 - Confirm version code is correct for Play.
 - Confirm min SDK 28, target SDK 36, compile SDK 36.
 - Confirm no debug launcher or Metro UI.
@@ -61,6 +62,22 @@ Re-run `npm run android:release` afterward to restore production artifacts.
 ## Future Version Codes
 
 Every Play upload must use a strictly higher version code than any previously uploaded artifact. Never lower version code.
+
+## Prepared update — 1 January 2027
+
+- Phone: `2.0.5` / code `11`. Watch: `1.0.1` / code `1000011`. Both use package
+  `com.shahab.waterreminder` and are built with R8.
+- Upload `android/app/build/outputs/bundle/release/app-release.aab` and, to the Wear OS
+  track, `wear/build/outputs/bundle/release/wear-release.aab`.
+
+Suggested Play release notes:
+
+```text
+Meet Mochi, your little river companion, now across the whole app.
+New reminders, home-screen widget, app icon and welcome screens.
+Better on tablets, foldables and in landscape, with a smaller download.
+Tapping a reminder now always opens Today.
+```
 
 ## Prepared update — 12 October 2026
 
