@@ -15,11 +15,15 @@ import { Text } from '@shared/components/themed-text';
 import { useTheme } from 'react-native-paper';
 import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 
+import { usePageWidth } from '@shared/hooks/use-page-width';
 import type { AppTheme } from '@shared/theme';
 import { GlassScene } from './glass-surface';
 
 type AppScreenProps = {
-  /** Lets the first child paint behind the status bar. It must add the top inset itself. */
+  /**
+   * Lets the first child paint behind the status bar and up to the sides of the window. It must
+   * add the top inset itself.
+   */
   bleedTop?: boolean;
   children: ReactNode;
   error?: ReactNode;
@@ -49,6 +53,7 @@ export function AppScreen({
   const theme = useTheme<AppTheme>();
   const content = error ?? loading ?? children;
   const insets = useContext(SafeAreaInsetsContext);
+  const pageWidth = usePageWidth();
   const [scrolled, setScrolled] = useState(false);
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (bleedTop) setScrolled(event.nativeEvent.contentOffset.y > 24);
@@ -99,10 +104,7 @@ export function AppScreen({
       ]}
     >
       <GlassScene>
-        <SafeAreaView
-          edges={bleedTop ? ['left', 'right', 'bottom'] : undefined}
-          style={styles.safeArea}
-        >
+        <SafeAreaView edges={bleedTop ? ['bottom'] : undefined} style={styles.safeArea}>
           <KeyboardAvoidingView behavior="padding" enabled={scrollable} style={styles.safeArea}>
             {scrollable ? (
               <ScrollView
@@ -112,6 +114,7 @@ export function AppScreen({
                     padding: theme.app.spacing[6],
                   },
                   style,
+                  bleedTop && [styles.page, { maxWidth: pageWidth }],
                 ]}
                 keyboardDismissMode="on-drag"
                 keyboardShouldPersistTaps="handled"
@@ -156,6 +159,10 @@ export function AppScreen({
 const styles = StyleSheet.create({
   header: {
     gap: 8,
+  },
+  page: {
+    alignSelf: 'center',
+    width: '100%',
   },
   safeArea: {
     flex: 1,

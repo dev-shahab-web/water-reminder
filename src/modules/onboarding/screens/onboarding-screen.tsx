@@ -38,6 +38,7 @@ import {
   reconcileReminderSchedule,
 } from '@modules/reminders/services/reminder-engine';
 import { resolveReminderCopy } from '@modules/reminders/utils/reminder-copy';
+import { refreshHydrationWidgets } from '@modules/widgets';
 import { BrandMark, EnamelMug, IconButton, PrimaryButton } from '@shared/components';
 import { Text } from '@shared/components/themed-text';
 import { useAppReduceMotion } from '@shared/motion/motion-provider';
@@ -155,18 +156,20 @@ export function OnboardingScreen() {
   }, [asking, go, sip, step]);
 
   /** Saved right away, so closing the app here loses nothing. */
-  const finish = (reminderPreference: ReminderPreference, hydrationGoal = goal) => {
+  const finish = (reminderPreference: ReminderPreference) => {
     setReminders(reminderPreference);
-    complete({ hydrationGoal, reminderPreference });
+    complete({ hydrationGoal: goal, reminderPreference });
+    // The widget, the watch and the reminders all read the goal from this snapshot.
+    void refreshHydrationWidgets('goal_changed');
     go(3);
   };
-  const withoutReminders = async (hydrationGoal = goal) => {
+  const withoutReminders = async () => {
     setAsking(true);
     try {
       await disableReminders(loadReminderPreferences());
     } finally {
       setAsking(false);
-      finish('manual', hydrationGoal);
+      finish('manual');
     }
   };
   const withReminders = async () => {
@@ -188,10 +191,6 @@ export function OnboardingScreen() {
       setAsking(false);
       finish(outcome);
     }
-  };
-  const skip = () => {
-    setGoal(DEFAULT_HYDRATION_GOAL_ML);
-    void withoutReminders(DEFAULT_HYDRATION_GOAL_ML);
   };
   const drinkTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(drinkTimer.current), []);
@@ -216,10 +215,15 @@ export function OnboardingScreen() {
   const openToday = () => router.replace('/');
 
   // The sheet is as tall as its words, so it fits every phone and text size.
-  const { height, width } = box;
+  const { height } = box;
+  // A sideways phone is too short for that, so there Mochi and the words sit side by side.
+  const beside = height < 520 && box.width > height;
+  const width = beside ? Math.round(box.width * 0.46) : box.width;
   const bottom = Math.max(insets.bottom, 12) + 12;
   const controls = insets.top + 8 + 48;
-  const top = Math.round(Math.max(controls + 96, Math.min(height * 0.66, height - content)));
+  const top = beside
+    ? Math.round(height * 0.94)
+    : Math.round(Math.max(controls + 96, Math.min(height * 0.66, height - content)));
   const cardTop = controls + 14;
   const base = Math.round(Math.min(width, 560) * 0.72);
   const ceiling = step === 2 ? cardTop + 96 : controls + (step === 0 ? 44 : 4);
@@ -230,10 +234,10 @@ export function OnboardingScreen() {
   const glide = { duration: reduceMotion ? 0 : glideMs, easing: Easing.inOut(Easing.cubic) };
 
   const ground = useAnimatedStyle(() => ({
-    transform: [{ translateY: withTiming(top, glide) }],
+    transform: [{ translateY: withTiming(beside ? 0 : top, glide) }],
   }));
   const camera = useAnimatedStyle(() => ({
-    transform: [{ translateY: withTiming(Math.min(0, top - height * 0.64), glide) }],
+    transform: [{ translateY: withTiming(beside ? 0 : Math.min(0, top - height * 0.64), glide) }],
   }));
   const otter = useAnimatedStyle(() => ({
     transform: [
@@ -279,8 +283,10 @@ export function OnboardingScreen() {
       }
       style={[styles.fill, { backgroundColor: colors.background }]}
     >
-      <StatusBar style={dark || step === 3 ? 'light' : 'dark'} />
-      <Animated.View style={[styles.scene, { height: height * 0.7 }, camera]}>
+      <StatusBar style={dark || (step === 3 && !beside) ? 'light' : 'dark'} />
+      <Animated.View
+        style={[styles.scene, { height: beside ? height : height * 0.7, width }, camera]}
+      >
         <RiverBackdrop
           motion={motion}
           sky={skies[step]}
@@ -324,28 +330,39 @@ export function OnboardingScreen() {
         <Animated.View
           entering={still ? undefined : FadeInUp.duration(700).delay(500)}
           pointerEvents="none"
-          style={[styles.cardPlace, { top: cardTop }]}
+          style={[styles.cardPlace, { top: cardTop, width: width - 40 }]}
         >
           <ReminderCard goal={goal} />
         </Animated.View>
       )}
 
-      <Animated.View style={[styles.sheet, { height }, ground]}>
-        <Svg
-          height={34}
-          preserveAspectRatio="none"
-          style={styles.edge}
-          viewBox="0 0 390 34"
-          width="100%"
-        >
-          <Path d="M0 16C70 30 120 30 190 21S320 2 390 14V34H0Z" fill={colors.background} />
-        </Svg>
+      <Animated.View style={[styles.sheet, { height, left: beside ? width : 0 }, ground]}>
+        {!beside && (
+          <Svg
+            height={34}
+            preserveAspectRatio="none"
+            style={styles.edge}
+            viewBox="0 0 390 34"
+            width="100%"
+          >
+            <Path d="M0 16C70 30 120 30 190 21S320 2 390 14V34H0Z" fill={colors.background} />
+          </Svg>
+        )}
         <Animated.ScrollView
           alwaysBounceVertical={false}
           onContentSizeChange={(_, tall) => setContent(tall)}
           showsVerticalScrollIndicator={false}
-          style={{ backgroundColor: colors.background, maxHeight: height - top }}
-          contentContainerStyle={[styles.words, { paddingBottom: bottom }]}
+          style={{ backgroundColor: colors.background, maxHeight: beside ? height : height - top }}
+          contentContainerStyle={[
+            styles.words,
+            { paddingBottom: bottom },
+            beside && {
+              justifyContent: 'center',
+              minHeight: height,
+              paddingRight: 24 + insets.right,
+              paddingTop: controls + 8,
+            },
+          ]}
         >
           {started && (
             <View key={step} style={styles.step}>
@@ -449,7 +466,17 @@ export function OnboardingScreen() {
         </Animated.ScrollView>
       </Animated.View>
 
-      <View pointerEvents="box-none" style={[styles.controls, { top: insets.top + 8 }]}>
+      <View
+        pointerEvents="box-none"
+        style={[
+          styles.controls,
+          {
+            left: Math.max(20, insets.left),
+            right: Math.max(20, insets.right),
+            top: insets.top + 8,
+          },
+        ]}
+      >
         <View style={styles.side}>
           {step > 0 && sip === 'waiting' && (
             <IconButton
@@ -474,10 +501,10 @@ export function OnboardingScreen() {
         <View style={[styles.side, styles.end]}>
           {step < 3 && (
             <Pressable
-              accessibilityHint="Uses 2,000 milliliters a day and no reminders"
+              accessibilityHint={`Uses ${format(goal)} milliliters a day and no reminders`}
               accessibilityRole="button"
               disabled={asking}
-              onPress={skip}
+              onPress={() => void withoutReminders()}
               style={({ pressed }) => [
                 styles.skip,
                 { backgroundColor: colors.background, opacity: pressed ? 0.7 : 1 },
@@ -809,7 +836,7 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     width: '100%',
   },
-  cardPlace: { alignItems: 'center', left: 20, position: 'absolute', right: 20 },
+  cardPlace: { alignItems: 'center', left: 20, position: 'absolute' },
   cardRow: { alignItems: 'center', flexDirection: 'row', gap: 6 },
   cardText: { fontSize: 14, fontWeight: '600', lineHeight: 20 },
   cardTitle: { fontSize: 17, fontWeight: '800', lineHeight: 23 },
@@ -819,9 +846,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: 48,
     justifyContent: 'space-between',
-    left: 20,
     position: 'absolute',
-    right: 20,
   },
   cta: { alignSelf: 'stretch', borderRadius: 29, minHeight: 58 },
   dot: { backgroundColor: '#fffaf0', borderRadius: 4, height: 8 },
@@ -866,7 +891,7 @@ const styles = StyleSheet.create({
   quiet: { justifyContent: 'center', minHeight: 48, paddingHorizontal: 24 },
   quietLabel: { fontSize: 17, fontWeight: '800' },
   round: { borderRadius: 24 },
-  scene: { left: 0, overflow: 'hidden', position: 'absolute', right: 0, top: 0 },
+  scene: { left: 0, overflow: 'hidden', position: 'absolute', top: 0 },
   sheet: { left: 0, position: 'absolute', right: 0, top: 0 },
   side: { minWidth: 76 },
   sign: { fontSize: 30, fontWeight: '800', lineHeight: 36 },

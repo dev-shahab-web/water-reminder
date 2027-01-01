@@ -2,7 +2,7 @@
 // Run it after changing Mochi's looks: node scripts/render-brand-assets.cjs
 const fs = require('node:fs');
 const path = require('node:path');
-const { openStudio } = require('./mochi-studio.cjs');
+const { openStudio, saveWebp } = require('./mochi-studio.cjs');
 
 const main = async () => {
   const { Skia, component, getMoment, mugs, paint, root, shape } = await openStudio();
@@ -88,7 +88,7 @@ const main = async () => {
     canvas.restore();
   };
 
-  const render = (files, size, { adaptive = false, inset = 0, layers, round = false }) => {
+  const draw = (size, { adaptive = false, inset = 0, layers, round = false }) => {
     const surface = Skia.Surface.Make(size, size);
     const canvas = surface.getCanvas();
     const pixels = (size * (1 - inset * 2)) / (adaptive ? 108 : 72);
@@ -97,7 +97,10 @@ const main = async () => {
     if (adaptive) canvas.translate(18, 18);
     if (round) canvas.clipRRect(Skia.RRectXY(Skia.XYWHRect(0, 0, 72, 72), 36, 36), 1, true);
     layers.forEach((layer) => layer(canvas, pixels));
-    const image = surface.makeImageSnapshot().encodeToBytes();
+    return surface;
+  };
+  const render = (files, size, options) => {
+    const image = draw(size, options).makeImageSnapshot().encodeToBytes();
     for (const file of [files].flat()) {
       fs.writeFileSync(path.join(root, file), image);
       console.log(`${file} ${Math.round(image.length / 1024)} KB`);
@@ -113,6 +116,16 @@ const main = async () => {
   render([`${app}/widget-icon.png`], 512, { layers: picture, round: true });
   render(`${app}/favicon.png`, 64, { layers: picture, round: true });
   render('assets/branding/store/play-store-icon.png', 512, { layers: picture });
+  // Inside the app every screen density loads just the size it shows.
+  for (const [name, size] of [
+    ['brand-mark', 112],
+    ['opening-icon', 192],
+  ])
+    for (const density of [1, 2, 3, 4])
+      saveWebp(
+        draw(size * density, { layers: picture, round: true }),
+        `assets/mochi/${name}${density === 1 ? '' : `@${density}x`}.webp`,
+      );
 };
 
 main().catch((error) => {

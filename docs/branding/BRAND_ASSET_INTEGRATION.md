@@ -24,16 +24,18 @@ assets/branding/
 
 ## Runtime App Assets
 
-| Asset                                              | Purpose                                        | Bundled in app? | Requirements                                                |
-| -------------------------------------------------- | ---------------------------------------------- | --------------- | ----------------------------------------------------------- |
-| `assets/branding/app/icon.png`                     | Standard Expo/app icon                         | Yes             | PNG, 1024 x 1024, transparent                               |
-| `assets/branding/app/adaptive-icon-foreground.png` | Android adaptive icon foreground               | Yes             | PNG, 432 x 432, transparent, safe-zone aware                |
-| `assets/branding/app/adaptive-icon-background.png` | Android adaptive icon background               | Yes             | PNG, 432 x 432                                              |
-| `assets/branding/app/monochrome-icon.png`          | Android 13+ themed icon                        | Yes             | PNG, 432 x 432, transparent, single-color silhouette intent |
-| `assets/branding/app/splash-icon.png`              | Expo splash mark                               | Yes             | PNG, 1024 x 1024, transparent                               |
-| `assets/branding/app/notification-icon.png`        | Android notification small icon                | Yes             | PNG, 96 x 96, transparent monochrome silhouette             |
-| `assets/branding/app/widget-icon.png`              | In-app BrandMark source and widget source copy | Yes             | PNG, 512 x 512, transparent                                 |
-| `assets/branding/app/favicon.png`                  | Web favicon                                    | Web only        | PNG, 64 x 64                                                |
+| Asset                                              | Purpose                                       | Bundled in app? | Requirements                                                |
+| -------------------------------------------------- | --------------------------------------------- | --------------- | ----------------------------------------------------------- |
+| `assets/branding/app/icon.png`                     | Standard Expo/app icon                        | Yes             | PNG, 1024 x 1024, transparent                               |
+| `assets/branding/app/adaptive-icon-foreground.png` | Android adaptive icon foreground              | Yes             | PNG, 432 x 432, transparent, safe-zone aware                |
+| `assets/branding/app/adaptive-icon-background.png` | Android adaptive icon background              | Yes             | PNG, 432 x 432                                              |
+| `assets/branding/app/monochrome-icon.png`          | Android 13+ themed icon                       | Yes             | PNG, 432 x 432, transparent, single-color silhouette intent |
+| `assets/branding/app/splash-icon.png`              | Expo splash mark                              | Yes             | PNG, 1024 x 1024, transparent                               |
+| `assets/branding/app/notification-icon.png`        | Android notification small icon               | Yes             | PNG, 96 x 96, transparent monochrome silhouette             |
+| `assets/branding/app/widget-icon.png`              | Round brand mark for documents and previews   | Yes             | PNG, 512 x 512, transparent                                 |
+| `assets/mochi/brand-mark*.webp`                    | In-app BrandMark, one file per screen density | Yes             | WebP, 112 to 448 px, transparent                            |
+| `assets/mochi/opening-icon*.webp`                  | Icon of the animated opening, one per density | Yes             | WebP, 192 to 768 px, transparent                            |
+| `assets/branding/app/favicon.png`                  | Web favicon                                   | Web only        | PNG, 64 x 64                                                |
 
 ## Store And Repository Assets
 

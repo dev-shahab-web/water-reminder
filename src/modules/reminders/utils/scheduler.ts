@@ -215,7 +215,8 @@ export const buildReminderScheduleSignature = ({
     totalAmount >= goalAmount ? 'complete' : Math.floor((totalAmount / goalAmount) * 10);
 
   return [
-    'glass-notification-v1',
+    // Raise it whenever the texts or data change, so planned reminders are planned again.
+    'mochi-notification-v2',
     glass?.amountMl ?? 250,
     glass?.amountLabel ?? '250 mL',
     preferences.enabled,

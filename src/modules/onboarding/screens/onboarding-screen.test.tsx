@@ -12,6 +12,7 @@ const mockLog = jest.fn<(input: unknown) => Promise<{ amount: number }>>();
 const mockEnable = jest.fn<() => Promise<{ granted: boolean; preferences: object }>>();
 const mockDisable = jest.fn(async () => undefined);
 const mockReconcile = jest.fn(async () => undefined);
+const mockRefresh = jest.fn();
 let mockCompleted = false;
 
 jest.mock('expo-router', () => ({
@@ -59,6 +60,9 @@ jest.mock('@modules/reminders/services/reminder-engine', () => ({
   enableReminders: () => mockEnable(),
   loadReminderPreferences: () => ({}),
   reconcileReminderSchedule: () => mockReconcile(),
+}));
+jest.mock('@modules/widgets', () => ({
+  refreshHydrationWidgets: (reason: string) => mockRefresh(reason),
 }));
 jest.mock('@shared/motion', () => {
   const { Pressable } = jest.requireActual<typeof import('react-native')>('react-native');
@@ -134,6 +138,29 @@ describe('onboarding', () => {
       hydrationGoal: 2000,
       reminderPreference: 'manual',
     });
+  });
+
+  it('keeps the goal someone chose before skipping', async () => {
+    await open();
+    await press('Let’s begin');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('radio', { name: /Active/ }));
+    });
+    await press('Continue');
+    await press('Skip');
+    expect(mockComplete).toHaveBeenCalledWith({
+      hydrationGoal: 2500,
+      reminderPreference: 'manual',
+    });
+  });
+
+  it('tells the widget and the reminders about the goal once it is saved', async () => {
+    await open();
+    await press('Skip');
+    expect(mockRefresh).toHaveBeenCalledWith('goal_changed');
+    expect(mockRefresh.mock.invocationCallOrder[0]).toBeGreaterThan(
+      mockComplete.mock.invocationCallOrder[0],
+    );
   });
 
   it('logs the first sip once and only when asked', async () => {

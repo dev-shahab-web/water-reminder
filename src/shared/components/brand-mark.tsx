@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View } from 'react-native';
 
-const brandMarkSource = require('../../../assets/branding/app/widget-icon.png');
+const brandMarkSource = require('../../../assets/mochi/brand-mark.webp');
 
 type BrandMarkProps = {
   label?: string;

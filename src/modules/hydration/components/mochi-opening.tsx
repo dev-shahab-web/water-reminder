@@ -20,7 +20,7 @@ import type { AppTheme } from '@shared/theme';
 import { MochiOtter } from './mochi-otter';
 import type { Sky } from './mochi-sky';
 
-const icon = require('../../../../assets/branding/app/splash-icon.png');
+const icon = require('../../../../assets/mochi/opening-icon.webp');
 
 /** Must match the expo-splash-screen colors and image width in app.json. */
 export const openingColors = { dark: '#1B2850', light: '#FFD9A0' } as const;
@@ -105,23 +105,25 @@ export function MochiOpening({ onCovered, onDone, onLeave, pace, scheme }: Openi
   const left = useRef(false);
   const calls = useRef({ onCovered, onDone, onLeave });
   const look = looks[scheme];
-  const size = Math.round(Math.min(width, 560) * (pace < 1 ? 0.57 : 0.72));
+  const size = Math.round(Math.min(width, 560, height * 0.7) * (pace < 1 ? 0.57 : 0.72));
 
   useEffect(() => {
     calls.current = { onCovered, onDone, onLeave };
   }, [onCovered, onDone, onLeave]);
 
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const goodbye = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Only the end of the opening itself may stop this one, or it stays on top of the app.
+  useEffect(() => () => clearTimeout(goodbye.current), []);
   const leave = useCallback(() => {
     if (left.current) return;
     left.current = true;
     calls.current.onLeave();
     leaving.set(withTiming(1, { duration: leaveMs, easing: Easing.out(Easing.quad) }));
-    timers.current.push(setTimeout(() => calls.current.onDone(), leaveMs + 20));
+    goodbye.current = setTimeout(() => calls.current.onDone(), leaveMs + 20);
   }, [leaving]);
 
   useEffect(() => {
-    const pending = timers.current;
+    const pending: ReturnType<typeof setTimeout>[] = [];
     // Two frames, so this picture is really there before the system's one goes.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
