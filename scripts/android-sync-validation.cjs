@@ -37,7 +37,6 @@ try {
       '--console=plain',
       '--max-workers=2',
       '-PwaterReminderSyncValidation=true',
-      '-Pandroid.enableMinifyInReleaseBuilds=true',
       '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=768m',
       '-x',
       ':app:uploadCrashlyticsMappingFileRelease',

@@ -167,3 +167,40 @@ test('the home screen widget brings every picture, shape and color it uses', () 
     [],
   );
 });
+
+test('only Android 9 shades its navigation bar, by day and by night', async () => {
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'release-themes-'));
+  try {
+    fs.mkdirSync(path.join(project, 'app'));
+    fs.writeFileSync(path.join(project, 'app/proguard-rules.pro'), '# rules\n');
+    const config = require('../plugins/water-reminder-release/withWaterReminderRelease')({
+      name: 'Water',
+      slug: 'water',
+    });
+    await config.mods.android.dangerous({
+      ...config,
+      modRequest: {
+        modName: 'dangerous',
+        nextMod: async (mod) => mod,
+        platform: 'android',
+        platformProjectRoot: project,
+        projectRoot: project,
+      },
+      modResults: {},
+    });
+    const color = (folder) =>
+      fs
+        .readFileSync(
+          path.join(project, `app/src/main/res/${folder}/window_navigation.xml`),
+          'utf8',
+        )
+        .match(/"window_navigation">([^<]+)</)[1];
+    // The two shades of React Native's WindowUtil.kt.
+    assert.equal(color('values'), '#E6FFFFFF');
+    assert.equal(color('values-night'), '#801B1B1B');
+    assert.equal(color('values-v29'), '@android:color/transparent');
+    assert.equal(color('values-night-v29'), '@android:color/transparent');
+  } finally {
+    fs.rmSync(project, { force: true, recursive: true });
+  }
+});

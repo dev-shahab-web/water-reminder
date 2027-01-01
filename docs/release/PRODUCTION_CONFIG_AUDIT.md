@@ -10,7 +10,7 @@ Audit date: July 14, 2026
 | Package ID           | `com.shahab.waterreminder`                                                                                          | Ready                                                       |
 | Version name         | `1.0.0` in `app.json` and `package.json`                                                                            | Ready                                                       |
 | Version code         | `1` in `app.json`; observed installed version code is `1`                                                           | Ready for first upload; increment for any later Play upload |
-| Orientation          | `portrait`                                                                                                          | Ready                                                       |
+| Orientation          | `default`, turns and resizes with the device                                                                        | Ready                                                       |
 | URL scheme           | `waterreminder`                                                                                                     | Ready                                                       |
 | User interface style | `automatic`                                                                                                         | Ready                                                       |
 | min SDK              | `28` through `expo-build-properties`                                                                                | Ready                                                       |

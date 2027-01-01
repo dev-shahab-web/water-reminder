@@ -95,6 +95,13 @@ function verifyGeneratedSources(projectRoot = root) {
       'Generated Android version differs from app.json. Refusing a misidentified release.',
     );
   }
+  const properties = fs.readFileSync(path.join(projectRoot, 'android/gradle.properties'), 'utf8');
+  if (
+    !gradle.includes('proguard-android-optimize.txt') ||
+    !properties.includes('android.enableMinifyInReleaseBuilds=true') ||
+    !properties.includes('android.enableShrinkResourcesInReleaseBuilds=true')
+  )
+    throw new Error('R8 optimization is off. Run npm run prebuild.');
   return config;
 }
 

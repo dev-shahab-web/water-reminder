@@ -31,7 +31,6 @@ try {
       ':app:bundleRelease',
       '--console=plain',
       '--max-workers=2',
-      '-Pandroid.enableMinifyInReleaseBuilds=true',
       '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=768m',
     ],
     { cwd: path.join(root, 'android'), stdio: 'inherit', env: process.env },

@@ -89,18 +89,20 @@ object MochiNotification {
   }
 
   /** News from the app itself: a picture card with Mochi. */
-  fun card(context: Context, base: Notification, title: CharSequence?, text: CharSequence?, mood: MochiMood): Notification =
-    dressed(context, base)
+  fun card(context: Context, base: Notification, title: CharSequence?, text: CharSequence?, mood: MochiMood): Notification {
+    val style = Notification.BigPictureStyle()
+      // The big picture already shows Mochi.
+      .bigLargeIcon(null as Icon?)
+      .setBigContentTitle(title)
+      .setSummaryText(text)
+    // Newer versions read the picture themselves, so it never has to fit in the app's memory.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) style.bigPicture(Icon.createWithResource(context, mood.scene))
+    else style.bigPicture(BitmapFactory.decodeResource(context.resources, mood.scene))
+    return dressed(context, base)
       .setLargeIcon(Icon.createWithResource(context, mood.portrait))
-      .setStyle(
-        Notification.BigPictureStyle()
-          .bigPicture(BitmapFactory.decodeResource(context.resources, mood.scene))
-          // The big picture already shows Mochi.
-          .bigLargeIcon(null as Icon?)
-          .setBigContentTitle(title)
-          .setSummaryText(text)
-      )
+      .setStyle(style)
       .build()
+  }
 
   private fun dressed(context: Context, base: Notification) =
     Notification.Builder.recoverBuilder(context, base)

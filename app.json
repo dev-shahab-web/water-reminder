@@ -3,7 +3,7 @@
     "name": "Water Reminder",
     "slug": "water-reminder",
     "version": "2.0.4",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/branding/app/icon.png",
     "scheme": "waterreminder",
     "userInterfaceStyle": "automatic",
@@ -43,8 +43,7 @@
           "image": "./assets/branding/app/splash-icon.png",
           "imageWidth": 192,
           "dark": {
-            "backgroundColor": "#1B2850",
-            "image": "./assets/branding/app/splash-icon.png"
+            "backgroundColor": "#1B2850"
           }
         }
       ],
@@ -64,13 +63,16 @@
       "./plugins/water-reminder-premium/withWaterReminderPremium",
       "./plugins/water-reminder-engagement/withWaterReminderEngagement",
       "./plugins/water-reminder-wear/withWaterReminderWear",
+      "./plugins/water-reminder-release/withWaterReminderRelease",
       [
         "expo-build-properties",
         {
           "android": {
             "compileSdkVersion": 36,
             "targetSdkVersion": 36,
-            "minSdkVersion": 28
+            "minSdkVersion": 28,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
           }
         }
       ],
