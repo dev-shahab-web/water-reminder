@@ -39,7 +39,7 @@ Verify the exact path from Gradle output.
 Before upload:
 
 - Confirm package `com.shahab.waterreminder`.
-- Confirm version name matches `app.json` (currently `2.0.5`, code `11`).
+- Confirm version name matches `app.json` (currently `2.0.6`, code `12`).
 - Confirm version code is correct for Play.
 - Confirm min SDK 28, target SDK 36, compile SDK 36.
 - Confirm no debug launcher or Metro UI.
@@ -65,7 +65,7 @@ Every Play upload must use a strictly higher version code than any previously up
 
 ## Prepared update — 1 January 2027
 
-- Phone: `2.0.5` / code `11`. Watch: `1.0.1` / code `1000011`. Both use package
+- Phone: `2.0.6` / code `12`. Watch: `1.0.1` / code `1000011`. Both use package
   `com.shahab.waterreminder` and are built with R8.
 - Upload `android/app/build/outputs/bundle/release/app-release.aab` and, to the Wear OS
   track, `wear/build/outputs/bundle/release/wear-release.aab`.
@@ -77,6 +77,8 @@ Meet Mochi, your little river companion, now across the whole app.
 New reminders, home-screen widget, app icon and welcome screens.
 Better on tablets, foldables and in landscape, with a smaller download.
 Tapping a reminder now always opens Today.
+Fixed reminders that stopped after being turned off and on, and the missing permission question.
+Active reminders now pop up.
 ```
 
 ## Prepared update — 12 October 2026
