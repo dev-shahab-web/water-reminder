@@ -13,6 +13,7 @@ import {
 import type { ReminderPreferences } from '../types';
 import {
   activateRemindersWithGrantedPermission,
+  disableReminders,
   enableReminders,
   getReminderStatus,
   reconcileReminderSchedule,
@@ -38,6 +39,7 @@ const mockInitializeNotificationInfrastructure = jest.fn(async () => undefined);
 const mockRequestNotificationPermissions = jest.fn(async () => ({
   canAskAgain: true,
   granted: true,
+  needsSettings: false,
   status: 'granted',
 }));
 
@@ -105,6 +107,7 @@ describe('reminder engine experience preferences', () => {
     mockRequestNotificationPermissions.mockResolvedValue({
       canAskAgain: true,
       granted: true,
+      needsSettings: false,
       status: 'granted',
     });
     setReminderPreferences(preferences);
@@ -186,6 +189,7 @@ describe('reminder engine experience preferences', () => {
     mockRequestNotificationPermissions.mockResolvedValue({
       canAskAgain: false,
       granted: false,
+      needsSettings: false,
       status: 'denied',
     });
 
@@ -204,6 +208,72 @@ describe('reminder engine experience preferences', () => {
         totalAmount: 0,
       }),
     ).toBe('blocked');
+  });
+
+  it('plans reminders again after they were turned off and on', async () => {
+    const input = { goalAmount: 2000, totalAmount: 0 };
+    const planned = await reconcileReminderSchedule({
+      ...input,
+      preferences: setReminderPreferences(preferences),
+    });
+    expect(planned.scheduledNotificationIds.length).toBeGreaterThan(0);
+
+    const off = await disableReminders(planned);
+    expect(off.scheduledNotificationIds).toEqual([]);
+    mockScheduleLocalNotification.mockClear();
+
+    const { preferences: on } = await enableReminders(off);
+    const again = await reconcileReminderSchedule({ ...input, preferences: on });
+
+    expect(mockScheduleLocalNotification).toHaveBeenCalled();
+    expect(again.scheduledNotificationIds.length).toBeGreaterThan(0);
+  });
+
+  it('keeps reminders on and plans them again when a lost permission returns', async () => {
+    const input = { goalAmount: 2000, totalAmount: 0 };
+    const planned = await reconcileReminderSchedule({
+      ...input,
+      preferences: setReminderPreferences(preferences),
+    });
+    mockRequestNotificationPermissions.mockResolvedValueOnce({
+      canAskAgain: false,
+      granted: false,
+      needsSettings: true,
+      status: 'denied',
+    });
+
+    const blocked = await enableReminders(planned);
+
+    expect(blocked).toMatchObject({
+      granted: false,
+      needsSettings: true,
+      preferences: { enabled: true, mode: preferences.mode, scheduledNotificationIds: [] },
+    });
+    expect(
+      getReminderStatus({ ...input, hasPermission: false, preferences: blocked.preferences }),
+    ).toBe('blocked');
+    const again = await reconcileReminderSchedule({ ...input, preferences: blocked.preferences });
+    expect(again.scheduledNotificationIds.length).toBeGreaterThan(0);
+  });
+
+  it('keeps chosen hours when permission is denied and granted later', async () => {
+    mockRequestNotificationPermissions.mockResolvedValueOnce({
+      canAskAgain: true,
+      granted: false,
+      needsSettings: false,
+      status: 'denied',
+    });
+    const off = await disableReminders({ ...preferences, activeModeDefaultsApplied: false });
+    const denied = await enableReminders(off);
+    const granted = await enableReminders(denied.preferences);
+
+    expect(granted.preferences).toMatchObject({
+      enabled: true,
+      intervalMinutes: preferences.intervalMinutes,
+      mode: preferences.mode,
+      sleepTime: preferences.sleepTime,
+      wakeTime: preferences.wakeTime,
+    });
   });
 
   it('enables vibration the first time Active mode is selected', () => {

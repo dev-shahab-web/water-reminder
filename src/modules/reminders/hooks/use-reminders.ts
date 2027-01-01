@@ -34,6 +34,7 @@ import {
   updateReminderSnoozePreference,
   updateReminderVibrationPreference,
 } from '../services/reminder-engine';
+import { offerNotificationSettings } from '../services/notification-settings-dialog';
 import { subscribeToReminderPreferences } from '../repository/reminder-preferences-storage';
 import { calculateReminderSchedule } from '../utils/scheduler';
 import { formatReminderTime } from '../utils/time';
@@ -56,9 +57,11 @@ export const useReminders = ({ goalAmount, totalAmount }: UseRemindersInput) => 
   const [preferences, setPreferences] = useState<ReminderPreferences>(() =>
     loadReminderPreferences(),
   );
-  const [hasPermission, setHasPermission] = useState(false);
+  // Unknown until Android answers, so the card does not open with a false warning.
+  const [hasPermission, setHasPermission] = useState<boolean>();
   const [now, setNow] = useState(() => new Date());
   const [permissionMessage, setPermissionMessage] = useState<string | undefined>();
+  const enableAfterSettingsRef = useRef(false);
   const operationIdRef = useRef(0);
   const preferenceVersionRef = useRef(0);
 
@@ -79,6 +82,16 @@ export const useReminders = ({ goalAmount, totalAmount }: UseRemindersInput) => 
 
       if (isMounted) {
         setHasPermission(status.granted);
+        if (!status.granted) return;
+        setPermissionMessage(undefined);
+
+        // Back from Android's settings, opened with Enable reminders: finish what was asked for.
+        const current = loadReminderPreferences();
+        if (enableAfterSettingsRef.current && !current.enabled) {
+          trackEvent('reminder_enabled', { source: 'app' });
+          setPreferences(activateRemindersWithGrantedPermission(current));
+        }
+        enableAfterSettingsRef.current = false;
       }
     };
 
@@ -233,7 +246,12 @@ export const useReminders = ({ goalAmount, totalAmount }: UseRemindersInput) => 
     });
   }, [preferences.snoozeEnabled, tracePreferenceUpdate]);
 
-  const status = getReminderStatus({ goalAmount, hasPermission, preferences, totalAmount });
+  const status = getReminderStatus({
+    goalAmount,
+    hasPermission: hasPermission ?? true,
+    preferences,
+    totalAmount,
+  });
 
   const preview = useMemo(() => {
     const schedule = calculateReminderSchedule({
@@ -279,22 +297,23 @@ export const useReminders = ({ goalAmount, totalAmount }: UseRemindersInput) => 
     preferences.sleepTime,
   )}, every ${preferences.intervalMinutes} min`;
 
-  const toggleEnabled = useCallback(async () => {
-    setPermissionMessage(undefined);
-
-    if (preferences.enabled) {
-      trackEvent('reminder_disabled', { source: 'app' });
-      setPreferences(await disableReminders(preferences));
-      return;
-    }
-
+  const enable = useCallback(async () => {
     const result = await enableReminders(preferences);
     trackEvent(result.granted ? 'reminder_enabled' : 'reminder_disabled', { source: 'app' });
     setHasPermission(result.granted);
 
     if (!result.granted) {
       setPreferences(result.preferences);
-      setPermissionMessage('Notifications are blocked. Manual tracking still works.');
+      setPermissionMessage(
+        result.needsSettings
+          ? 'Turn on notifications in Android settings to get reminders.'
+          : 'Reminders need Android’s permission. Tap Enable reminders to be asked again.',
+      );
+      if (result.needsSettings) {
+        offerNotificationSettings(() => {
+          enableAfterSettingsRef.current = true;
+        });
+      }
       await playErrorHaptic();
       return;
     }
@@ -306,6 +325,19 @@ export const useReminders = ({ goalAmount, totalAmount }: UseRemindersInput) => 
     });
     setPreferences(scheduledPreferences);
   }, [goalAmount, preferences, totalAmount]);
+
+  const toggleEnabled = useCallback(async () => {
+    setPermissionMessage(undefined);
+
+    // Reminders that are on but blocked by Android need the permission, not the off switch.
+    if (preferences.enabled && (await getNotificationRegistrationStatus()).granted) {
+      trackEvent('reminder_disabled', { source: 'app' });
+      setPreferences(await disableReminders(preferences));
+      return;
+    }
+
+    await enable();
+  }, [enable, preferences]);
 
   const updateInterval = useCallback((intervalMinutes: ReminderIntervalMinutes) => {
     setPreferences(

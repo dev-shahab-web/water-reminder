@@ -83,11 +83,15 @@ export const getReminderStatus = ({
 }): ReminderStatus => {
   const now = new Date();
 
+  if (!hasPermission && preferences.enabled) {
+    return 'blocked';
+  }
+
   if (totalAmount >= goalAmount) {
     return 'complete';
   }
 
-  if (!hasPermission && (preferences.enabled || preferences.activationState === 'not_configured')) {
+  if (!hasPermission && preferences.activationState === 'not_configured') {
     return 'blocked';
   }
 
@@ -153,19 +157,25 @@ const reconcileReminderScheduleWithoutLock = async (
     totalAmount: input.totalAmount,
   });
   const scheduledAudit = await reconcileScheduledHydrationNotifications(preferences);
-
-  if (getLastReminderScheduleSignature() === signature && !scheduledAudit.requiresRebuild) {
-    return preferences;
-  }
-
-  await cancelLocalNotifications(preferences.scheduledNotificationIds);
-
   const schedule = calculateReminderSchedule({
     ...input,
     glass: getReminderGlass(),
     now: new Date(),
     preferences,
   });
+  // Turning reminders off or losing the permission cancels the plan but keeps its signature.
+  const isPlanMissing = preferences.scheduledNotificationIds.length === 0 && schedule.length > 0;
+
+  if (
+    getLastReminderScheduleSignature() === signature &&
+    !scheduledAudit.requiresRebuild &&
+    !isPlanMissing
+  ) {
+    return preferences;
+  }
+
+  await cancelLocalNotifications(preferences.scheduledNotificationIds);
+
   const scheduledNotificationIds = (
     await Promise.all(schedule.map((item) => scheduleLocalNotification(item)))
   ).filter((identifier): identifier is string => identifier !== undefined);
@@ -251,7 +261,7 @@ export const reconcileScheduledHydrationNotifications = async (
 
 export const enableReminders = async (
   preferences: ReminderPreferences,
-): Promise<{ granted: boolean; preferences: ReminderPreferences }> => {
+): Promise<{ granted: boolean; needsSettings: boolean; preferences: ReminderPreferences }> => {
   await initializeNotificationInfrastructure();
   const permission = await requestNotificationPermissions();
 
@@ -260,8 +270,16 @@ export const enableReminders = async (
     await clearPendingSnooze(preferences);
     const nextPreferences = setReminderPreferences({
       ...preferences,
-      activationState: 'not_configured',
-      enabled: false,
+      // Reminders that were on stay wanted and continue once Android allows them again.
+      ...(preferences.enabled
+        ? {}
+        : {
+            activationState: 'not_configured',
+            // Hours and style chosen earlier must survive the next activation.
+            activeModeDefaultsApplied:
+              preferences.activeModeDefaultsApplied ||
+              preferences.activationState !== 'not_configured',
+          }),
       pendingSnoozeNotificationId: undefined,
       pendingSnoozeTargetIso: undefined,
       scheduledNotificationIds: [],
@@ -271,6 +289,7 @@ export const enableReminders = async (
 
     return {
       granted: false,
+      needsSettings: permission.needsSettings,
       preferences: nextPreferences,
     };
   }
@@ -284,6 +303,7 @@ export const enableReminders = async (
 
   return {
     granted: true,
+    needsSettings: false,
     preferences: nextPreferences,
   };
 };

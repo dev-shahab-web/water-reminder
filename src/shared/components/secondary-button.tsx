@@ -53,7 +53,8 @@ export function SecondaryButton({
           },
         ]}
       >
-        {label}
+        {/* Android can measure a label a hair too narrow and hide its last word. The space adds room. */}
+        {`${label} `}
       </Text>
     </AnimatedPressableScale>
   );
